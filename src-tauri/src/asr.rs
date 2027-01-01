@@ -78,26 +78,26 @@ pub fn catalog() -> Vec<ModelSpec> {
     let entries = [
         (
             "small",
-            "Small 平衡推荐",
+            "标准版（推荐）",
             "ggml-small.bin",
             "约 466 MB",
-            "中文识别准确率高、体积适中，macOS 与 Windows 通用首选",
+            "中文识别准确率高、体积适中，日常口播训练首选",
             true,
         ),
         (
             "large-v3-turbo-q5_0",
-            "Large-v3-Turbo 旗舰高精度",
+            "高精度版",
             "ggml-large-v3-turbo-q5_0.bin",
             "约 574 MB",
-            "接近大满贯中文精度，Apple Silicon Metal 极速推理",
+            "更高中文准确度，适合专有名词和中英混杂表达",
             false,
         ),
         (
             "base",
-            "Base 轻量极速",
+            "轻量极速版",
             "ggml-base.bin",
             "约 142 MB",
-            "体积最小、下载最快，适合低配 CPU 快速体验",
+            "体积最小、下载最快，适合轻度体验",
             false,
         ),
     ];
@@ -518,7 +518,7 @@ pub fn transcribe_wav(
     initial_prompt: &str,
 ) -> Result<TranscribeOutput, String> {
     if !model_path.is_file() {
-        return Err("尚未安装本地离线语音模型，请先在「通用 → 本地语音识别模型」中下载或选择模型".to_string());
+        return Err("尚未安装离线语音包，请前往「通用 → 离线语音转写」一键下载".to_string());
     }
 
     let started = Instant::now();
@@ -533,11 +533,11 @@ pub fn transcribe_wav(
         model_path.to_string_lossy().as_ref(),
         ctx_params,
     )
-    .map_err(|e| format!("加载 Whisper 本地模型失败: {e}"))?;
+    .map_err(|e| format!("加载离线语音包失败: {e}"))?;
 
     let mut state = ctx
         .create_state()
-        .map_err(|e| format!("初始化 Whisper 推理上下文失败: {e}"))?;
+        .map_err(|e| format!("初始化离线转写失败: {e}"))?;
 
     let mut params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
     let threads = std::thread::available_parallelism()
@@ -557,7 +557,7 @@ pub fn transcribe_wav(
 
     state
         .full(params, &samples)
-        .map_err(|e| format!("Whisper 离线推理失败: {e}"))?;
+        .map_err(|e| format!("离线转写失败: {e}"))?;
 
     let num_segs = state.full_n_segments();
     let mut segs: Vec<Value> = Vec::new();

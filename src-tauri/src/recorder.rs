@@ -40,26 +40,45 @@ impl SharedRecState {
         if mono.is_empty() {
             return;
         }
-        let mut sum_sq = 0.0f32;
-        for &s in mono {
-            sum_sq += s * s;
-        }
-        let rms = (sum_sq / mono.len() as f32).sqrt().min(1.0);
-        *self.rms.lock() = rms;
+        let sr = (*self.sample_rate.lock()).max(8000) as usize;
+        // Split into ~16ms sub-frames for vivid, ultra-responsive waveform updates
+        let sub_len = (sr / 60).max(128);
+        let paused = self.paused.load(Ordering::Relaxed);
 
-        if self.paused.load(Ordering::Relaxed) {
-            return;
+        let mut latest_level = 0.0f32;
+        {
+            let mut lv = self.levels.lock();
+            for sub in mono.chunks(sub_len) {
+                let mut sum_sq = 0.0f32;
+                let mut peak = 0.0f32;
+                for &s in sub {
+                    let a = s.abs();
+                    if a > peak {
+                        peak = a;
+                    }
+                    sum_sq += s * s;
+                }
+                let rms = (sum_sq / sub.len() as f32).sqrt();
+                let hybrid = rms * 0.62 + peak * 0.38;
+                // Logarithmic perceptual dB mapping: -58 dB floor -> 0.0, -10 dB loud speech -> 1.0
+                let db = 20.0 * (hybrid.max(1e-5)).log10();
+                let norm = ((db + 58.0) / 48.0).clamp(0.0, 1.0);
+                // Slight gamma lift so quiet conversational speech stays clearly visible
+                let visual = norm.powf(0.82);
+                latest_level = visual;
+                if !paused {
+                    if lv.len() >= 52 {
+                        lv.pop_front();
+                    }
+                    lv.push_back(visual);
+                }
+            }
         }
+        *self.rms.lock() = latest_level;
 
-        let mut lv = self.levels.lock();
-        if lv.len() >= 52 {
-            lv.pop_front();
+        if !paused {
+            self.samples.lock().extend_from_slice(mono);
         }
-        // Boost vocal RMS slightly for vivid waveform feedback
-        lv.push_back((rms * 3.8).min(1.0));
-        drop(lv);
-
-        self.samples.lock().extend_from_slice(mono);
     }
 
     fn elapsed_seconds(&self) -> f64 {

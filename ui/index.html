@@ -637,11 +637,10 @@
 
     /* Speaking Expression Scoring Card & Trend Chart */
     .score-card {
-      background: var(--group-subtle);
-      border: 0.5px solid var(--hairline-soft);
-      border-radius: 12px;
-      padding: 13px 14px;
-      margin-bottom: 12px;
+      background: var(--group-bg);
+      border: 0.5px solid var(--hairline);
+      border-radius: 14px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 11px;
@@ -1551,22 +1550,93 @@
     .empty-desc { font-size: 12.5px; color: var(--label-2); max-width: 340px; line-height: 1.6; }
     .empty-actions { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; }
 
-    .sessions-split { display: grid; grid-template-columns: 230px 1fr; gap: 14px; align-items: start; }
+    .sessions-split { display: grid; grid-template-columns: 256px 1fr; gap: 16px; align-items: start; }
     .sessions-split.hidden { display: none; }
-    .sessions-list { display: flex; flex-direction: column; gap: 6px; }
+    .sessions-left { display: flex; flex-direction: column; gap: 10px; }
+    .sess-toolbar { display: flex; align-items: center; gap: 6px; }
+    .sess-search-wrap { position: relative; flex: 1; }
+    .sess-search-wrap .ico {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--label-3);
+      pointer-events: none;
+    }
+    .sess-search-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 10px 0 28px;
+      border-radius: 9px;
+      border: 0.5px solid var(--hairline);
+      background: var(--group-bg);
+      color: var(--label);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      user-select: text;
+    }
+    .sess-search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+    .sessions-list { display: flex; flex-direction: column; gap: 7px; }
     .session-row {
+      position: relative;
       background: var(--group-bg);
       border: 0.5px solid var(--hairline);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 13px;
+      padding: 11px 13px;
       cursor: pointer;
-      transition: all 0.14s ease;
+      transition: all 0.16s ease;
     }
-    .session-row:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
-    .session-row.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-tint); }
-    .session-row-title { font-size: 13px; font-weight: 600; margin: 4px 0 5px; line-height: 1.35; }
-    .session-row-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--label-2); }
+    .session-row:hover {
+      border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+      transform: translateY(-1px);
+    }
+    .session-row.active {
+      background: color-mix(in srgb, var(--accent) 7%, var(--group-bg));
+      border-color: var(--accent);
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+    .session-row.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent);
+    }
+    .session-row-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 6px 0 6px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .session-row-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--label-2); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
 
+    .sess-detail-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .sess-hero-card {
+      background: var(--group-bg);
+      border: 0.5px solid var(--hairline);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .sess-transcript-card {
+      background: var(--group-bg);
+      border: 0.5px solid var(--hairline);
+      border-radius: 14px;
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 280px;
+    }
     .detail-title-input {
       width: 100%;
       border: none;
@@ -1574,8 +1644,9 @@
       background: transparent;
       color: var(--label);
       font-family: inherit;
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 700;
+      letter-spacing: -0.02em;
       line-height: 1.35;
       padding: 0;
       user-select: text;
@@ -1585,16 +1656,15 @@
     .mac-player {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 10px;
+      gap: 11px;
+      padding: 9px 13px;
+      border-radius: 12px;
       background: var(--group-subtle);
       border: 0.5px solid var(--hairline-soft);
-      margin-bottom: 12px;
     }
     .player-play-btn {
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: none;
       background: var(--accent);
@@ -1604,19 +1674,84 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 32%, transparent);
+      transition: transform 0.12s ease;
     }
-    .player-time { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--label-2); min-width: 34px; }
-    .player-slider { flex: 1; height: 4px; -webkit-appearance: none; appearance: none; border-radius: 999px; background: rgba(128, 128, 128, 0.24); outline: none; cursor: pointer; }
-    .player-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); cursor: pointer; }
-    .speed-btn { border: none; background: rgba(128, 128, 128, 0.14); color: var(--label-2); font-family: inherit; font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; cursor: pointer; }
+    .player-play-btn:hover { transform: scale(1.05); }
+    .player-time { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--label-2); min-width: 36px; }
+    .player-slider {
+      flex: 1;
+      height: 5px;
+      -webkit-appearance: none;
+      appearance: none;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) var(--pct, 0%), rgba(128, 128, 128, 0.22) var(--pct, 0%));
+      outline: none;
+      cursor: pointer;
+    }
+    .player-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+    .speed-btn { border: none; background: rgba(128, 128, 128, 0.14); color: var(--label-2); font-family: inherit; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 7px; cursor: pointer; font-variant-numeric: tabular-nums; }
     .speed-btn:hover { background: var(--accent-tint); color: var(--accent); }
 
-    .seg-list { margin-top: 8px; user-select: text; }
-    .seg-item-row { display: grid; grid-template-columns: 42px 1fr auto; gap: 10px; padding: 7px 6px; border-radius: 8px; align-items: start; }
+    .transcribing-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 46px 20px;
+    }
+    .transcribing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--accent-tint);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .seg-list { margin-top: 10px; display: flex; flex-direction: column; gap: 3px; user-select: text; }
+    .seg-item-row {
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      align-items: start;
+      transition: background 0.14s ease;
+    }
     .seg-item-row:hover { background: var(--row-hover); }
-    .seg-ts { font-size: 11px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; cursor: pointer; padding-top: 2px; }
-    .seg-txt { font-size: 13px; line-height: 1.65; }
-    .star-btn { opacity: 0.4; }
+    .seg-item-row.playing {
+      background: var(--accent-tint);
+    }
+    .seg-ts {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-tint);
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+    .seg-item-row.playing .seg-ts { background: var(--accent); color: #fff; }
+    .seg-txt { font-size: 13.5px; line-height: 1.72; color: var(--label); }
+    .star-btn { opacity: 0.38; }
     .seg-item-row:hover .star-btn, .star-btn.starred { opacity: 1; }
 
     /* =========================================================================
@@ -1893,7 +2028,7 @@
                     <span class="row-title">本地存储与文案规则写入</span>
                     <span class="tag-pill neutral" id="obFilesPermTag">检测中</span>
                   </div>
-                  <span class="row-sub" id="obFilesPermGuide">用于保存 SQLite 数据库及同步个人口播风格档案</span>
+                  <span class="row-sub" id="obFilesPermGuide">用于保存本地数据及同步个人口播风格档案</span>
                 </div>
               </div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -1903,21 +2038,21 @@
           </div>
         </div>
 
-        <!-- Step 3: Local ASR Model -->
+        <!-- Step 3: Offline Speech Pack -->
         <div class="ob-step" id="obStep3">
           <div class="ob-head">
-            <h2 class="ob-title">准备本地离线语音模型</h2>
-            <div class="ob-sub">纯 Rust 原生 Whisper 引擎，音频全程本机离线转写；已自动检索你电脑上的本地模型。</div>
+            <h2 class="ob-title">准备离线语音转写</h2>
+            <div class="ob-sub">录音全程在本机离线转写，隐私更安全；已自动检测你电脑上可用的离线语音包。</div>
           </div>
 
           <div class="asr-banner" id="obAsrBanner">
-            <span id="obAsrBannerText">正在检索本机模型...</span>
+            <span id="obAsrBannerText">正在检测本机离线语音包...</span>
             <button class="sys-btn sys-btn-sm" onclick="refreshAsrModels(true)">重新扫描</button>
           </div>
 
           <div class="asr-dl-box" id="obAsrDlBox">
             <div class="asr-dl-top">
-              <strong id="obAsrDlName">正在下载模型...</strong>
+              <strong id="obAsrDlName">正在下载离线语音包...</strong>
               <button class="sys-btn sys-btn-plain sys-btn-sm" style="color:var(--sys-red);" onclick="cancelModelDownload()">取消</button>
             </div>
             <div class="asr-dl-track"><div class="asr-dl-fill" id="obAsrDlFill"></div></div>
@@ -2136,8 +2271,17 @@
         </div>
 
         <div class="sessions-split hidden" id="sessionsSplit">
-          <div class="sessions-list" id="sessList"></div>
-          <div class="sys-group" id="sessDetail" style="padding:16px 18px;min-height:460px;display:flex;flex-direction:column;"></div>
+          <div class="sessions-left">
+            <div class="sess-toolbar">
+              <div class="sess-search-wrap">
+                <svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="sessSearchInput" class="sess-search-input" type="text" placeholder="搜索题目或内容..." oninput="app.sessQuery=this.value.trim().toLowerCase();renderSessionsList()" />
+              </div>
+              <button id="sessFilterStarBtn" class="sys-btn sys-btn-sm" onclick="app.sessStarOnly=!app.sessStarOnly;this.classList.toggle('sys-btn-accent',app.sessStarOnly);renderSessionsList()" title="只看已标星记录">标星</button>
+            </div>
+            <div class="sessions-list" id="sessList"></div>
+          </div>
+          <div class="sess-detail-col" id="sessDetail"></div>
         </div>
       </section>
 
@@ -2184,7 +2328,7 @@
 
       <!-- VIEW 4: AI 出题 (Native System Settings Style) -->
       <section id="view-ai" class="view">
-        <div class="group-header">DeepSeek 模型服务</div>
+        <div class="group-header">DeepSeek 服务配置</div>
         <div class="sys-group">
           <div class="sys-row">
             <div class="row-info">
@@ -2201,19 +2345,19 @@
 
           <div class="sys-row">
             <div class="row-info">
-              <span class="row-title">出题与提炼模型</span>
-              <span class="row-sub">官方端点不支持 flash 时自动兼容 chat</span>
+              <span class="row-title">出题档位</span>
+              <span class="row-sub">默认优先响应速度，兼容官方接口</span>
             </div>
             <div class="sys-seg" id="modelSeg">
-              <button type="button" data-m="deepseek-flash" onclick="selectModelPreset('deepseek-flash')">flash</button>
-              <button type="button" data-m="deepseek-chat" onclick="selectModelPreset('deepseek-chat')">chat</button>
+              <button type="button" data-m="deepseek-flash" onclick="selectModelPreset('deepseek-flash')">极速</button>
+              <button type="button" data-m="deepseek-chat" onclick="selectModelPreset('deepseek-chat')">标准</button>
               <button type="button" data-m="custom" onclick="selectModelPreset('custom')">自定义</button>
             </div>
           </div>
 
           <div class="sys-row" id="customModelRow" style="display:none;">
             <div class="row-info">
-              <span class="row-title">自定义模型 ID</span>
+              <span class="row-title">自定义接口名称</span>
             </div>
             <div style="width:240px;">
               <input type="text" class="sys-input" id="setModel" placeholder="deepseek-flash" />
@@ -2233,7 +2377,7 @@
           <div class="sys-row">
             <div class="row-info">
               <span class="row-title">连通性检查</span>
-              <span class="conn-pill"><span class="conn-dot" id="connDot"></span><span id="connText">点击右侧按钮验证 API Key 与模型</span></span>
+              <span class="conn-pill"><span class="conn-dot" id="connDot"></span><span id="connText">点击右侧按钮测试连接是否正常</span></span>
             </div>
             <button id="btnTestConn" class="sys-btn" onclick="testDeepSeekConnection()">测试连接</button>
           </div>
@@ -2308,7 +2452,7 @@
                 <span class="row-title">本地数据与文案规则目录权限</span>
                 <span class="tag-pill neutral" id="genFilesPermTag">检测中</span>
               </div>
-              <span class="row-sub" id="genFilesPermGuide">自动检测 SQLite 数据库与风格档案写入权限</span>
+              <span class="row-sub" id="genFilesPermGuide">自动检测本地数据与风格档案写入权限</span>
             </div>
             <div style="display:flex;gap:6px;">
               <button class="sys-btn sys-btn-sm" onclick="refreshPermissions(true)">重新检测</button>
@@ -2317,15 +2461,15 @@
           </div>
         </div>
 
-        <div class="group-header">本地离线语音识别模型（纯 Rust · Whisper）</div>
+        <div class="group-header">离线语音转写</div>
         <div class="sys-group" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
           <div class="asr-banner" id="genAsrBanner">
-            <span id="genAsrBannerText">正在扫描本地模型...</span>
+            <span id="genAsrBannerText">正在检测本地语音包...</span>
             <button class="sys-btn sys-btn-sm" onclick="refreshAsrModels(true)">重新扫描</button>
           </div>
           <div class="asr-dl-box" id="genAsrDlBox">
             <div class="asr-dl-top">
-              <strong id="genAsrDlName">正在下载模型...</strong>
+              <strong id="genAsrDlName">正在下载离线语音包...</strong>
               <button class="sys-btn sys-btn-plain sys-btn-sm" style="color:var(--sys-red);" onclick="cancelModelDownload()">取消</button>
             </div>
             <div class="asr-dl-track"><div class="asr-dl-fill" id="genAsrDlFill"></div></div>
@@ -2373,14 +2517,14 @@
 
           <div class="sys-row">
             <div class="row-info">
-              <span class="row-title">本地 SQLite 数据库</span>
+              <span class="row-title">本地数据存储</span>
               <span class="row-sub" id="dbPathText" style="user-select:text;">voice_style_studio.db</span>
             </div>
-            <span class="tag-pill green">已启用</span>
+            <span class="tag-pill green">正常</span>
           </div>
         </div>
 
-        <div class="group-header">口播偏好与转写热词</div>
+        <div class="group-header">口播偏好与常用词</div>
         <div class="sys-group">
           <div class="sys-row stack">
             <div class="row-info">
@@ -2392,8 +2536,8 @@
 
           <div class="sys-row stack">
             <div class="row-info">
-              <span class="row-title">Whisper 专有名词热词</span>
-              <span class="row-sub">提升人名、英文术语和自媒体词汇的离线转写准确度</span>
+              <span class="row-title">常用词与专有名词</span>
+              <span class="row-sub">填写常见人名、英文术语和自媒体词汇，提升离线转写准确度</span>
             </div>
             <textarea class="sys-input" id="setInitialPrompt" rows="2"></textarea>
           </div>
@@ -2403,7 +2547,7 @@
         <div class="sys-group">
           <div class="sys-row">
             <div class="row-info">
-              <span class="row-title">口播练声室 <span id="appVersionText" style="color:var(--label-2);font-weight:400;">v1.0.0</span></span>
+              <span class="row-title">口播练声室 <span id="appVersionText" style="color:var(--label-2);font-weight:400;">v1.4.0</span></span>
               <span class="row-sub" id="updateStatusText">从 GitHub Releases 检查最新版本</span>
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
@@ -2418,7 +2562,7 @@
           <div class="sys-row">
             <div class="row-info">
               <span class="row-title">初次设置引导</span>
-              <span class="row-sub">重新打开引导页配置头像、主题与离线语音模型</span>
+              <span class="row-sub">重新打开引导页配置头像、主题、权限与离线语音转写</span>
             </div>
             <button class="sys-btn" onclick="openOnboarding(0)">重新打开引导</button>
           </div>
@@ -2616,17 +2760,23 @@ const app = {
   currentKind: '词',
   promptsOpen: false,
   sessions: [],
+  sessQuery: '',
+  sessStarOnly: false,
+  detailStarOnly: false,
   activeSessionId: null,
   activeSession: null,
   trMode: 'segments',
   pollTimer: null,
   playbackRate: 1,
-  version: '1.3.0',
+  version: '1.4.0',
   latestUpdate: null,
 };
 
 const rec = {
-  mr: null, stream: null, audioCtx: null, analyser: null, raf: null,
+  mr: null, stream: null, audioCtx: null, analyser: null, raf: null, pollId: null,
+  waveDisplay: new Array(48).fill(0),
+  waveTarget: new Array(48).fill(0),
+  liveRms: 0,
   chunks: [], mime: 'audio/webm', recording: false, paused: false,
   elapsed: 0, lastTick: 0, tickTimer: null, backupTimer: null, draftId: null,
 };
@@ -2801,44 +2951,86 @@ function updateTimer() {
   else meta.textContent = `距目标还差 ${fmt(target - rec.elapsed)}`;
 }
 
-function drawIdleWave() {
+function prepWaveCanvas() {
   const c = document.getElementById('waveCanvas');
+  if (!c) return null;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = 420;
+  const h = 58;
+  if (c.width !== w * dpr || c.height !== h * dpr) {
+    c.width = w * dpr;
+    c.height = h * dpr;
+  }
   const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawIdleWave() {
+  const pack = prepWaveCanvas();
+  if (!pack) return;
+  const { ctx, w, h } = pack;
+  ctx.clearRect(0, 0, w, h);
   const isDark = effectiveDarkMode();
-  ctx.fillStyle = isDark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)';
-  const count = 52; const gap = 5;
-  const bw = (c.width - gap * (count - 1)) / count;
+  ctx.fillStyle = isDark ? 'rgba(255,255,255,0.20)' : 'rgba(0,0,0,0.14)';
+  const count = 48; const gap = 5;
+  const bw = (w - gap * (count - 1)) / count;
   for (let i = 0; i < count; i++) {
     ctx.beginPath();
-    ctx.roundRect(i * (bw + gap), (c.height - 3) / 2, bw, 3, 2);
+    ctx.roundRect(i * (bw + gap), (h - 3) / 2, bw, 3, 2);
     ctx.fill();
   }
 }
 
-function drawNativeWave(levels, paused, elapsed) {
-  const c = document.getElementById('waveCanvas');
-  if (!c) return;
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, c.width, c.height);
-  const count = 52;
-  const gap = 5;
-  const bw = (c.width - gap * (count - 1)) / count;
-  const reached = elapsed >= (app.settings.target_minutes || 10) * 60;
-  ctx.fillStyle = paused ? 'rgba(142,142,147,0.45)' : (reached ? '#28cd41' : '#ff3b30');
-  const arr = Array.isArray(levels) && levels.length ? levels : [];
-  for (let i = 0; i < count; i++) {
-    const lv = arr[i] || 0;
-    const h = paused ? 3 : Math.max(3, Math.min(1, lv) * (c.height - 6));
-    ctx.beginPath();
-    ctx.roundRect(i * (bw + gap), (c.height - h) / 2, bw, h, 2);
-    ctx.fill();
+function startWaveLoop() {
+  if (rec.raf) cancelAnimationFrame(rec.raf);
+  const count = 48;
+  let phase = 0;
+  function frame() {
+    if (!rec.recording) return;
+    rec.raf = requestAnimationFrame(frame);
+    phase += 0.16;
+    const pack = prepWaveCanvas();
+    if (!pack) return;
+    const { ctx, w, h } = pack;
+    ctx.clearRect(0, 0, w, h);
+    const gap = 5;
+    const bw = (w - gap * (count - 1)) / count;
+    const reached = rec.elapsed >= (app.settings.target_minutes || 10) * 60;
+    ctx.fillStyle = rec.paused ? 'rgba(142,142,147,0.42)' : (reached ? '#28cd41' : '#ff3b30');
+
+    const half = (count - 1) / 2;
+    for (let i = 0; i < count; i++) {
+      const dist = Math.abs(i - half) / half; // 0 center .. 1 edge
+      const raw = rec.waveTarget[i] || 0;
+      // Blend trailing audio envelope + live vocal energy with organic center-weighted ripple
+      const ripple = 0.78 + 0.22 * Math.sin(phase + i * 0.45);
+      const centerEnv = 1 - dist * 0.42;
+      const target = rec.paused
+        ? 0.04
+        : Math.min(1, Math.max(raw * 0.92, rec.liveRms * centerEnv * ripple * 1.15));
+      const cur = rec.waveDisplay[i] || 0;
+      const speed = target > cur ? 0.58 : 0.17; // fast attack, silky decay
+      const next = cur + (target - cur) * speed;
+      rec.waveDisplay[i] = next;
+
+      const barH = rec.paused ? 3.5 : Math.max(3.5, next * (h - 6));
+      ctx.beginPath();
+      ctx.roundRect(i * (bw + gap), (h - barH) / 2, bw, barH, 2);
+      ctx.fill();
+    }
   }
+  frame();
 }
 
 function stopWave() {
-  if (rec.raf) clearInterval(rec.raf);
+  if (rec.pollId) clearInterval(rec.pollId);
+  rec.pollId = null;
+  if (rec.raf) cancelAnimationFrame(rec.raf);
   rec.raf = null;
+  rec.waveDisplay.fill(0);
+  rec.waveTarget.fill(0);
+  rec.liveRms = 0;
   drawIdleWave();
 }
 
@@ -2858,6 +3050,9 @@ async function startRec() {
     rec.paused = false;
     rec.elapsed = 0;
     rec.draftId = 'draft_' + Date.now();
+    rec.waveDisplay.fill(0);
+    rec.waveTarget.fill(0);
+    rec.liveRms = 0;
     app.micPerm = 'granted';
     renderPermissionUI();
 
@@ -2870,23 +3065,32 @@ async function startRec() {
     document.getElementById('livePulse').classList.remove('paused');
     syncDockVisibility();
     updateTimer();
+    startWaveLoop();
 
-    clearInterval(rec.raf);
-    rec.raf = setInterval(async () => {
+    clearInterval(rec.pollId);
+    rec.pollId = setInterval(async () => {
       if (!rec.recording) return;
       try {
         const st = await invoke('rec_status');
         rec.elapsed = st.elapsed_seconds || rec.elapsed;
         rec.paused = !!st.paused;
+        rec.liveRms = typeof st.rms === 'number' ? st.rms : 0;
+        if (Array.isArray(st.levels) && st.levels.length) {
+          const src = st.levels;
+          const n = 48;
+          for (let i = 0; i < n; i++) {
+            const idx = Math.min(src.length - 1, Math.floor((i / n) * src.length));
+            rec.waveTarget[i] = src[idx] || 0;
+          }
+        }
         updateTimer();
-        drawNativeWave(st.levels, rec.paused, rec.elapsed);
       } catch (_) {}
-    }, 65);
+    }, 32);
 
     clearInterval(rec.backupTimer);
     rec.backupTimer = setInterval(backupDraft, 30000);
     const devLabel = res?.device_name ? ` (${res.device_name})` : '';
-    document.getElementById('recHint').textContent = `原生录音中${devLabel} · 每 30 秒自动防丢备份，说完点击「完成并转文字」`;
+    document.getElementById('recHint').textContent = `录音中${devLabel} · 每 30 秒自动防丢备份，说完点击「完成并转文字」`;
   } catch (e) {
     const errStr = String(e || '');
     await refreshPermissions(false);
@@ -2962,7 +3166,7 @@ async function finishRec() {
     if (!ok) return;
   }
   const did = rec.draftId;
-  document.getElementById('recHint').textContent = '正在写入 16kHz WAV 并启动纯 Rust Whisper 转写...';
+  document.getElementById('recHint').textContent = '正在保存录音...';
   try {
     const meta = await invoke('rec_finish', {
       topicTitle: document.getElementById('topicTitleInput').value.trim() || '自由表达',
@@ -2970,7 +3174,7 @@ async function finishRec() {
       draftId: did,
     });
     resetRecUI(); rec.elapsed = 0; updateTimer();
-    toast('已保存，本机纯 Rust Whisper 正在离线转写...');
+    toast('已保存，转写中...');
     app.activeSessionId = meta.id;
     await loadDrafts();
     switchTab('sessions');
@@ -3046,7 +3250,7 @@ async function submitBlob(blob, ext, duration, draftId = null) {
       category: app.currentKind || '表达',
       durationSeconds: finalDuration, ext: finalExt, draftId, audioBase64: b64,
     });
-    toast('已保存，本机纯 Rust Whisper 正在离线转写...');
+    toast('已保存，转写中...');
     app.activeSessionId = meta.id;
     await loadDrafts();
     switchTab('sessions');
@@ -3173,6 +3377,38 @@ async function rateSession(sessionId, stars) {
   }
 }
 
+function renderSessionsList() {
+  const listEl = document.getElementById('sessList');
+  if (!listEl) return;
+  const q = app.sessQuery || '';
+  const filtered = app.sessions.filter(s => {
+    if (app.sessStarOnly && !(s.quotes && s.quotes.length)) return false;
+    if (q) {
+      const hay = `${s.topic_title || ''} ${s.excerpt || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (!filtered.length) {
+    listEl.innerHTML = `<div style="padding:28px 12px;text-align:center;font-size:12px;color:var(--label-3);">没有匹配的录音记录</div>`;
+    return;
+  }
+  listEl.innerHTML = filtered.map(s => `
+    <div class="session-row ${s.id === app.activeSessionId ? 'active' : ''}" data-sid="${s.id}" onclick="openSession('${s.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span style="font-size:11px;color:var(--label-3);font-variant-numeric:tabular-nums;">${(s.created_at || '').replace('T', ' ').slice(5, 16)}</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;">${scoreBadgeHtml(s.score)}${s.status !== 'done' ? statusTag(s.status) : ''}</span>
+      </div>
+      <div class="session-row-title">${esc(s.topic_title)}</div>
+      <div class="session-row-meta">
+        <span>${fmt(s.duration_seconds)}</span><span>·</span><span>${s.char_count || 0} 字</span>
+        ${(s.self_rating && s.self_rating > 0) ? `<span>·</span><span style="color:var(--sys-orange-text);">${s.self_rating}★</span>` : ''}
+        ${(s.quotes && s.quotes.length) ? `<span>·</span><span style="color:var(--accent);">${s.quotes.length} 标星</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
 async function loadSessions() {
   const list = await invoke('list_sessions');
   app.sessions = list || [];
@@ -3180,7 +3416,6 @@ async function loadSessions() {
 
   const emptyEl = document.getElementById('sessionsEmpty');
   const splitEl = document.getElementById('sessionsSplit');
-  const listEl = document.getElementById('sessList');
   if (!app.sessions.length) {
     emptyEl.classList.add('show');
     splitEl.classList.add('hidden');
@@ -3191,20 +3426,7 @@ async function loadSessions() {
 
   if (!app.activeSessionId || !app.sessions.some(s => s.id === app.activeSessionId)) { app.activeSessionId = app.sessions[0].id; }
 
-  listEl.innerHTML = app.sessions.map(s => `
-    <div class="session-row ${s.id === app.activeSessionId ? 'active' : ''}" onclick="openSession('${s.id}')">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <span style="font-size:11px;color:var(--label-3);font-variant-numeric:tabular-nums;">${(s.created_at || '').replace('T', ' ').slice(5, 16)}</span>
-        <span style="display:inline-flex;align-items:center;gap:4px;">${scoreBadgeHtml(s.score)}${statusTag(s.status)}</span>
-      </div>
-      <div class="session-row-title">${esc(s.topic_title)}</div>
-      <div class="session-row-meta">
-        <span>${fmt(s.duration_seconds)}</span><span>·</span><span>${s.char_count || 0} 字</span>
-        ${(s.self_rating && s.self_rating > 0) ? `<span>·</span><span style="color:var(--sys-orange-text);">自评 ${s.self_rating}★</span>` : ''}
-        ${(s.quotes && s.quotes.length) ? `<span>·</span><span style="color:var(--accent);">${s.quotes.length} 标星</span>` : ''}
-      </div>
-    </div>
-  `).join('');
+  renderSessionsList();
 
   await openSession(app.activeSessionId, false);
   clearTimeout(app.pollTimer);
@@ -3215,7 +3437,7 @@ async function loadSessions() {
 
 async function openSession(id, rerender = true) {
   app.activeSessionId = id;
-  if (rerender) { document.querySelectorAll('.session-row').forEach((el, i) => { el.classList.toggle('active', app.sessions[i] && app.sessions[i].id === id); }); }
+  if (rerender) { document.querySelectorAll('.session-row').forEach(el => { el.classList.toggle('active', el.dataset.sid === id); }); }
   app.activeSession = await invoke('get_session', { sessionId: id });
   renderDetail();
 }
@@ -3228,17 +3450,48 @@ function bindCustomPlayer() {
   const slider = document.getElementById('playerSlider');
   if (!audio || !slider) return;
   audio.playbackRate = app.playbackRate;
+  const setSliderFill = (cur, dur) => {
+    const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+    slider.style.setProperty('--pct', `${pct.toFixed(1)}%`);
+  };
   const updateIcon = () => {
     playBtn.innerHTML = audio.paused
       ? `<svg class="ico ico-sm ico-fill" style="margin-left:1px;" viewBox="0 0 24 24">${ICONS.play}</svg>`
       : `<svg class="ico ico-sm ico-fill" viewBox="0 0 24 24">${ICONS.pause}</svg>`;
   };
   updateIcon();
+  setSliderFill(0, parseFloat(slider.max) || 1);
   playBtn.onclick = () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
   audio.onplay = updateIcon; audio.onpause = updateIcon; audio.onended = updateIcon;
-  audio.onloadedmetadata = () => { if (isFinite(audio.duration) && audio.duration > 0) { durEl.textContent = fmt(audio.duration); slider.max = String(audio.duration); } };
-  audio.ontimeupdate = () => { curEl.textContent = fmt(audio.currentTime); if (isFinite(audio.duration) && audio.duration > 0) { slider.max = String(audio.duration); slider.value = String(audio.currentTime); } };
-  slider.oninput = () => { audio.currentTime = parseFloat(slider.value) || 0; };
+  audio.onloadedmetadata = () => { if (isFinite(audio.duration) && audio.duration > 0) { durEl.textContent = fmt(audio.duration); slider.max = String(audio.duration); setSliderFill(audio.currentTime, audio.duration); } };
+  audio.ontimeupdate = () => {
+    curEl.textContent = fmt(audio.currentTime);
+    if (isFinite(audio.duration) && audio.duration > 0) {
+      slider.max = String(audio.duration);
+      slider.value = String(audio.currentTime);
+      setSliderFill(audio.currentTime, audio.duration);
+    }
+    // Highlight currently playing transcript segment
+    const segs = app.activeSession?.segments;
+    if (Array.isArray(segs) && segs.length && app.trMode === 'segments') {
+      const t = audio.currentTime;
+      let activeIdx = -1;
+      for (let i = 0; i < segs.length; i++) {
+        if (t >= segs[i].start && t < (segs[i].end || (segs[i + 1]?.start ?? 999999))) {
+          activeIdx = i;
+          break;
+        }
+      }
+      document.querySelectorAll('.seg-item-row[data-seg-idx]').forEach(row => {
+        row.classList.toggle('playing', Number(row.dataset.segIdx) === activeIdx);
+      });
+    }
+  };
+  slider.oninput = () => {
+    const v = parseFloat(slider.value) || 0;
+    audio.currentTime = v;
+    setSliderFill(v, parseFloat(slider.max) || 1);
+  };
 }
 
 function cycleSpeed() {
@@ -3255,49 +3508,83 @@ function renderDetail() {
   const el = document.getElementById('sessDetail');
   if (!s) return;
   const qset = new Set((s.quotes || []).map(q => q.text));
+  const isBusy = ['queued', 'converting', 'transcribing'].includes(s.status);
   let body = '';
-  if (['queued', 'converting', 'transcribing'].includes(s.status)) {
-    body = `<div style="margin:auto;text-align:center;padding:44px 20px;"><div style="font-size:14px;font-weight:600;">本机纯 Rust Whisper 正在离线转写...</div><div style="font-size:12px;color:var(--label-2);margin-top:6px;">完成后会自动刷新并同步你的口播风格档案</div></div>`;
+  if (isBusy) {
+    body = `
+      <div class="transcribing-card">
+        <div class="transcribing-badge"><span class="spinner"></span><span>转写中...</span></div>
+        <div style="font-size:12px;color:var(--label-2);">完成后会自动刷新并生成口播评分</div>
+      </div>
+    `;
   } else if (s.status === 'error') {
-    body = `<div style="padding:14px;background:var(--sys-red-tint);color:var(--sys-red);border-radius:10px;font-size:12px;"><div>${esc(s.error)}</div><button class="sys-btn sys-btn-accent sys-btn-sm" style="margin-top:10px;" onclick="retryTranscribe('${s.id}')">重试转写</button></div>`;
+    body = `<div style="padding:14px;background:var(--sys-red-tint);color:var(--sys-red);border-radius:10px;font-size:12px;margin-top:10px;"><div>${esc(s.error)}</div><button class="sys-btn sys-btn-accent sys-btn-sm" style="margin-top:10px;" onclick="retryTranscribe('${s.id}')">重试转写</button></div>`;
   } else if (app.trMode === 'segments' && Array.isArray(s.segments) && s.segments.length) {
-    body = `<div class="seg-list">${s.segments.map((seg, i) => {
-      const st = qset.has(seg.text);
-      return `<div class="seg-item-row"><div class="seg-ts" onclick="seekTo(${seg.start})">${fmt(seg.start)}</div><div class="seg-txt">${esc(seg.text)}</div><button class="sys-btn sys-btn-sm ${st ? 'sys-btn-accent starred' : 'sys-btn-plain star-btn'}" onclick="toggleStar(${i})">${st ? ICONS.starFilled : ICONS.starOutline}<span>像我</span></button></div>`;
-    }).join('')}</div>`;
+    const segRows = s.segments
+      .map((seg, i) => ({ seg, i, st: qset.has(seg.text) }))
+      .filter(item => !app.detailStarOnly || item.st);
+    body = segRows.length
+      ? `<div class="seg-list">${segRows.map(({ seg, i, st }) => `
+          <div class="seg-item-row" data-seg-idx="${i}">
+            <div class="seg-ts" onclick="seekTo(${seg.start})" title="点击跳转到此处原声">${fmt(seg.start)}</div>
+            <div class="seg-txt">${esc(seg.text)}</div>
+            <button class="sys-btn sys-btn-sm ${st ? 'sys-btn-accent starred' : 'sys-btn-plain star-btn'}" onclick="toggleStar(${i})">${st ? ICONS.starFilled : ICONS.starOutline}<span>像我</span></button>
+          </div>
+        `).join('')}</div>`
+      : `<div style="padding:28px 12px;text-align:center;font-size:12px;color:var(--label-3);">还没有标星的句子，点击每段右侧「像我」即可收藏</div>`;
   } else {
-    body = `<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;"><textarea class="sys-input" id="fullEdit" rows="16" style="line-height:1.75;">${esc(s.transcript || '')}</textarea><div style="display:flex;justify-content:flex-end;"><button class="sys-btn sys-btn-accent sys-btn-sm" onclick="saveFullText()">保存修改</button></div></div>`;
+    body = `<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"><textarea class="sys-input" id="fullEdit" rows="16" style="line-height:1.78;">${esc(s.transcript || '')}</textarea><div style="display:flex;justify-content:flex-end;"><button class="sys-btn sys-btn-accent sys-btn-sm" onclick="saveFullText()">保存修改</button></div></div>`;
   }
 
+  const createdShort = (s.created_at || '').replace('T', ' ').slice(0, 16);
+  const starCount = (s.quotes || []).length;
+
   el.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:10px;">
-      <div style="flex:1;min-width:0;">
-        <input id="detailTitleInput" class="detail-title-input" value="${esc(s.topic_title)}" title="点击可修改标题，回车保存" onblur="saveSessionTitle()" onkeydown="if(event.key==='Enter'){this.blur();}" />
-        <div style="display:flex;gap:6px;margin-top:6px;"><span class="tag-pill neutral">${fmt(s.duration_seconds)}</span><span class="tag-pill neutral">${s.char_count || 0} 字</span>${statusTag(s.status)}</div>
+    <div class="sess-hero-card">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;">
+        <div style="flex:1;min-width:0;">
+          <input id="detailTitleInput" class="detail-title-input" value="${esc(s.topic_title)}" title="点击可修改标题，回车保存" onblur="saveSessionTitle()" onkeydown="if(event.key==='Enter'){this.blur();}" />
+          <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;font-size:11.5px;color:var(--label-2);font-variant-numeric:tabular-nums;">
+            <span>${esc(createdShort)}</span>
+            <span>·</span>
+            <span>${fmt(s.duration_seconds)}</span>
+            <span>·</span>
+            <span>${s.char_count || 0} 字</span>
+            ${isBusy ? `<span class="tag-pill orange">转写中</span>` : (s.status === 'error' ? statusTag(s.status) : '')}
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button class="sys-btn sys-btn-sm" onclick="copyText()">${ICONS.copy}<span>复制</span></button>
+          <button class="sys-btn sys-btn-sm" onclick="retryTranscribe('${s.id}')">${ICONS.refresh}<span>重转</span></button>
+          <button class="sys-btn sys-btn-plain sys-btn-sm" style="color:var(--sys-red);" onclick="removeSession('${s.id}')" title="删除这条记录">${ICONS.trash}</button>
+        </div>
       </div>
-      <div style="display:flex;gap:5px;flex-shrink:0;">
-        <button class="sys-btn sys-btn-sm" onclick="copyText()">${ICONS.copy}<span>复制</span></button>
-        <button class="sys-btn sys-btn-sm" onclick="retryTranscribe('${s.id}')">${ICONS.refresh}<span>重转</span></button>
-        <button class="sys-btn sys-btn-plain sys-btn-sm" style="color:var(--sys-red);" onclick="removeSession('${s.id}')">${ICONS.trash}</button>
+
+      <div class="mac-player">
+        <button id="playerPlayBtn" class="player-play-btn"></button>
+        <span id="playerCur" class="player-time">00:00</span>
+        <input id="playerSlider" class="player-slider" type="range" min="0" max="${s.duration_seconds || 100}" step="0.1" value="0" />
+        <span id="playerDur" class="player-time" style="text-align:right;">${fmt(s.duration_seconds)}</span>
+        <button id="speedBtn" class="speed-btn" onclick="cycleSpeed()">${app.playbackRate}x</button>
+        <audio id="rawAudio" preload="metadata" src="http://127.0.0.1:${app.audioPort}/audio/${s.id}"></audio>
       </div>
     </div>
-    <div class="mac-player">
-      <button id="playerPlayBtn" class="player-play-btn"></button>
-      <span id="playerCur" class="player-time">00:00</span>
-      <input id="playerSlider" class="player-slider" type="range" min="0" max="${s.duration_seconds || 100}" step="0.1" value="0" />
-      <span id="playerDur" class="player-time" style="text-align:right;">${fmt(s.duration_seconds)}</span>
-      <button id="speedBtn" class="speed-btn" onclick="cycleSpeed()">${app.playbackRate}x</button>
-      <audio id="rawAudio" preload="metadata" src="http://127.0.0.1:${app.audioPort}/audio/${s.id}"></audio>
-    </div>
+
     ${renderScoreCard(s)}
-    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:0.5px solid var(--hairline-soft);">
-      <div class="sys-seg">
-        <button type="button" class="${app.trMode==='segments'?'active':''}" onclick="app.trMode='segments';renderDetail()">分段回听与标星</button>
-        <button type="button" class="${app.trMode==='full'?'active':''}" onclick="app.trMode='full';renderDetail()">全文校对</button>
+
+    <div class="sess-transcript-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:0.5px solid var(--hairline-soft);flex-wrap:wrap;">
+        <div class="sys-seg">
+          <button type="button" class="${app.trMode==='segments'?'active':''}" onclick="app.trMode='segments';renderDetail()">分段回听</button>
+          <button type="button" class="${app.trMode==='full'?'active':''}" onclick="app.trMode='full';renderDetail()">全文校对</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          ${app.trMode === 'segments' && starCount > 0 ? `<button class="sys-btn sys-btn-sm ${app.detailStarOnly ? 'sys-btn-accent' : ''}" onclick="app.detailStarOnly=!app.detailStarOnly;renderDetail()">只看标星 (${starCount})</button>` : ''}
+          <span style="font-size:11px;color:var(--label-3);">点击时间戳跳转原声</span>
+        </div>
       </div>
-      <span style="font-size:11px;color:var(--label-3);">点击时间戳跳转原声</span>
+      ${body}
     </div>
-    ${body}
   `;
   bindCustomPlayer();
 }
@@ -3640,21 +3927,21 @@ function renderAsrTarget(prefix) {
   if (data.has_local_model) {
     banner.className = 'asr-banner ok';
     const selItem = (data.models || []).find(m => m.local_path === data.selected_model_path);
-    bannerText.textContent = `已检测到本机离线模型：${selItem ? selItem.name : '就绪'}`;
+    bannerText.textContent = `离线语音转写已就绪：${selItem ? selItem.name : '可用'}`;
   } else {
     banner.className = 'asr-banner warn';
-    bannerText.textContent = '未在本机检测到离线语音模型，推荐一键下载下方模型';
+    bannerText.textContent = '未检测到离线语音包，推荐一键下载标准版';
   }
 
   list.innerHTML = (data.models || []).map(m => {
     const isSel = m.installed && m.local_path === data.selected_model_path;
     const badge = m.installed
-      ? `<span class="tag-pill green">${isSel ? '当前使用' : '本机已有'}</span>`
+      ? `<span class="tag-pill green">${isSel ? '当前使用' : '已安装'}</span>`
       : (m.recommended ? `<span class="tag-pill">推荐</span>` : `<span class="tag-pill neutral">${esc(m.size_label)}</span>`);
     const action = m.installed
       ? (isSel
           ? `<button class="sys-btn sys-btn-sm" disabled>已启用</button>`
-          : `<button class="sys-btn sys-btn-sm" onclick="selectAsrModel('${esc(m.local_path).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">使用此模型</button>`)
+          : `<button class="sys-btn sys-btn-sm" onclick="selectAsrModel('${esc(m.local_path).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">切换使用</button>`)
       : `<button class="sys-btn sys-btn-accent sys-btn-sm" onclick="startModelDownload('${esc(m.id)}')">下载 (${esc(m.size_label)})</button>`;
     return `
       <div class="asr-item ${isSel ? 'selected' : ''}">
@@ -3672,7 +3959,7 @@ function renderAsrTarget(prefix) {
 
   if (prefix === 'gen') {
     const dirEl = document.getElementById('genAsrDirText');
-    if (dirEl && data.models_dir) dirEl.textContent = `模型目录：${data.models_dir}`;
+    if (dirEl && data.models_dir) dirEl.textContent = `存放目录：${data.models_dir}`;
   }
 }
 
@@ -3690,7 +3977,7 @@ async function refreshAsrModels(showToast = false) {
     }
     renderAsrLists();
     if (showToast) {
-      toast(app.asr.has_local_model ? '已扫描并定位到本机离线模型' : '未在本机发现现成模型，可一键下载');
+      toast(app.asr.has_local_model ? '已检测到本机离线语音包' : '未发现已安装的离线语音包，可一键下载');
     }
   } catch (e) {
     if (showToast) toast('扫描失败：' + e);
@@ -3702,7 +3989,7 @@ async function selectAsrModel(modelPath) {
     app.asr = await invoke('select_asr_model', { modelPath });
     if (app.settings) app.settings.asr_model_path = app.asr.selected_model_path || modelPath;
     renderAsrLists();
-    toast('已切换本地语音识别模型');
+    toast('已切换离线语音包');
   } catch (e) {
     toast('切换失败：' + e);
   }
@@ -3721,13 +4008,13 @@ function updateDlBox(prefix, p) {
   const pctEl = document.getElementById(prefix + 'AsrDlPct');
   const statsEl = document.getElementById(prefix + 'AsrDlStats');
   if (p.stage === 'error') {
-    nameEl.textContent = `下载失败：${p.filename || ''}`;
+    nameEl.textContent = '下载失败';
     fillEl.style.width = '0%';
     pctEl.textContent = '失败';
     statsEl.textContent = p.error || '请检查网络后重试';
     return;
   }
-  nameEl.textContent = p.stage === 'connecting' ? `正在连接下载源：${p.filename}` : `正在下载 ${p.filename}`;
+  nameEl.textContent = p.stage === 'connecting' ? '正在连接下载源...' : '正在下载离线语音包...';
   fillEl.style.width = `${Math.max(2, p.percent || 0)}%`;
   pctEl.textContent = `${(p.percent || 0).toFixed(1)}%`;
   const speed = p.speed_bps > 0 ? `${fmtBytes(p.speed_bps)}/s` : '测速中...';
@@ -3738,7 +4025,7 @@ function updateDlBox(prefix, p) {
 async function startModelDownload(modelId) {
   try {
     await invoke('download_asr_model', { modelId });
-    toast('开始后台下载本地离线模型...');
+    toast('开始后台下载离线语音包...');
     startAsrDownloadPolling();
   } catch (e) {
     toast(String(e));
@@ -3763,10 +4050,10 @@ function startAsrDownloadPolling() {
         clearInterval(app.asrDlPoll);
         app.asrDlPoll = null;
         if (p.stage === 'done') {
-          toast(`模型 ${p.filename} 下载完成并已自动启用`);
+          toast('离线语音包下载完成并已自动启用');
           await refreshAsrModels(false);
         } else if (p.stage === 'error') {
-          toast('模型下载失败：' + (p.error || '网络异常'));
+          toast('下载失败：' + (p.error || '网络异常'));
         }
       }
     } catch (_) {

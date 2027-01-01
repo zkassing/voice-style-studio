@@ -384,7 +384,7 @@ fn spawn_transcription(data_dir: PathBuf, db: Arc<Database>, session_id: String)
             let _ = db.update_session_status(
                 &session_id,
                 "error",
-                "尚未安装本地离线语音模型，请先在左侧「通用 → 本地语音识别模型」中一键下载模型后点击「重转」。",
+                "尚未下载离线语音包，请前往左侧「通用 → 离线语音转写」一键下载后点击「重转」。",
                 None,
             );
             return;

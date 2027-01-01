@@ -783,7 +783,7 @@ fn render_markdown(analysis: &Value, custom_notes: &str, ai_profile: &str) -> St
     }
 
     lines.push("---".into());
-    lines.push("*本文件由「口播练声室」纯 Rust 引擎自动生成与维护，可随时继续录音训练并同步更新。*".into());
+    lines.push("*本文件由「口播练声室」自动生成与维护，可随时继续录音训练并同步更新。*".into());
     lines.push("".into());
 
     lines.join("\n")

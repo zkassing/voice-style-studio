@@ -1,6 +1,6 @@
 [package]
 name = "voice-style-studio"
-version = "1.3.2"
+version = "1.4.0"
 description = "口播练声室 - 100% 纯 Rust 自媒体长表达录音训练与个人口播风格沉淀工具"
 edition = "2021"
 rust-version = "1.90"
