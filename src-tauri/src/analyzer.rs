@@ -139,13 +139,13 @@ fn compute_maturity(qualified_sessions: usize, total_minutes: f64, total_chars: 
         + (total_chars.min(25000) as f64) / 25000.0 * 19.0;
     let score = (raw_score.round() as u32).min(100);
     let (level, label, hint) = if total_chars < 1500 {
-        ("L1", "刚起步", "再录 1-2 次 10 分钟以上表达，就能看出你的基础口癖和句长节奏。")
+        ("L1", "刚起步", "再完成 1-2 次完整表达练习，就能看出你的语速、断句和口头禅特点。")
     } else if total_chars < 6000 {
-        ("L2", "初现轮廓", "已捕捉到高频口头禅和基本语速，建议覆盖 3-5 个不同主题并收藏代表金句。")
+        ("L2", "初现轮廓", "已捕捉到常用衔接词和基本节奏，建议多练几个不同话题并收藏精彩原话。")
     } else if total_chars < 15000 {
-        ("L3", "语感成型", "写稿已能明显贴近你的说话习惯，继续补充真实经历与反驳观点会更稳。")
+        ("L3", "表达成型", "个人表达节奏和逻辑结构已比较清晰，继续补充案例与观点交锋会更稳。")
     } else {
-        ("L4", "高度贴合", "样本量充足，已沉淀出稳定的个人口播指纹，可直接作为所有口播写稿的底层风格母版。")
+        ("L4", "从容自如", "累计练习语料充足，已沉淀出稳定清晰的个人表达风格与口才基线。")
     };
     json!({
         "score": score,
@@ -311,10 +311,10 @@ pub fn score_session(rec: &SessionRecord, target_minutes: u32) -> Value {
         tips.push("可以适度加入 2-3 个反问或「你想想是不是这样」，能立刻拉近和观众的对话感。".to_string());
     }
     if rec.quotes.is_empty() {
-        tips.push("听一遍分段逐字稿，给最像你平时说话的 2-3 句点亮「像我」，写稿会更贴合你。".to_string());
+        tips.push("回听分段逐字稿，给表达最自然精彩的 2-3 句点亮「佳句」，方便后续复盘沉淀。".to_string());
     }
     if tips.is_empty() {
-        tips.push("整体节奏、流畅度与个人表达感非常稳，保持这个状态继续覆盖新话题！".to_string());
+        tips.push("整体节奏、流畅度与逻辑清晰度都很稳，保持状态继续挑战新话题！".to_string());
     }
     tips.truncate(2);
 
@@ -330,9 +330,9 @@ pub fn score_session(rec: &SessionRecord, target_minutes: u32) -> Value {
         "dimensions": [
             { "key": "duration", "label": "时长完成度", "score": duration_score, "detail": duration_detail },
             { "key": "fluency", "label": "语速流畅度", "score": fluency_score, "detail": fluency_detail },
-            { "key": "rhythm", "label": "气口节奏感", "score": rhythm_score, "detail": rhythm_detail },
-            { "key": "engagement", "label": "对话与网感", "score": engagement_score, "detail": engagement_detail },
-            { "key": "substance", "label": "观点与金句", "score": substance_score, "detail": substance_detail },
+            { "key": "rhythm", "label": "断句与节奏", "score": rhythm_score, "detail": rhythm_detail },
+            { "key": "engagement", "label": "感染力与互动", "score": engagement_score, "detail": engagement_detail },
+            { "key": "substance", "label": "逻辑与内容", "score": substance_score, "detail": substance_detail },
         ],
         "tips": tips,
     })
@@ -638,15 +638,15 @@ fn render_markdown(analysis: &Value, custom_notes: &str, ai_profile: &str) -> St
     let now = Local::now().format("%Y-%m-%d %H:%M").to_string();
 
     let mut lines: Vec<String> = vec![
-        "# 我的个人口播风格档案（由真实录音持续演化）".into(),
+        "# 我的个人表达与口才风格档案（由真实录音持续演化）".into(),
         "".into(),
         format!(
-            "> 最后更新：{now} ｜ 累计有效语料：{} 期（达标 10 分钟+：{} 期）｜ 总时长：{} 分钟 ｜ 总字数：{} 字 ｜ 风格成熟度：**{} {}（{}/100）**",
-            s["transcribed_sessions"], s["qualified_10min_sessions"], s["total_minutes"], s["total_chars"],
+            "> 最后更新：{now} ｜ 累计练习：{} 次 ｜ 总时长：{} 分钟 ｜ 总字数：{} 字 ｜ 表达成熟度：**{} {}（{}/100）**",
+            s["transcribed_sessions"], s["total_minutes"], s["total_chars"],
             m["level"].as_str().unwrap_or("L1"), m["label"].as_str().unwrap_or("刚起步"), m["score"]
         ),
         ">".into(),
-        "> **使用说明（给 AI 写稿时强制遵守）**：本档案全部提炼自本人真实长录音逐字稿。撰写、改写或润色本人口播文案时，优先贴合以下真实语速、气口句长、常用衔接词与原声范例；当通用风格规则与本人的真实说话习惯冲突时，以本档案为准。".into(),
+        "> **档案说明**：本档案全部提炼自本人真实口才训练录音逐字稿，记录个人语速、断句节奏、常用衔接词、表达亮点与改进方向；既可用于日常口才复盘，也可作为个人演讲稿与口播文稿的风格参考。".into(),
         "".into(),
         "---".into(),
         "".into(),

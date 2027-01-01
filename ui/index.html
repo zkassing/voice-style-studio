@@ -1797,6 +1797,46 @@
     }
     .key-eye:hover { background: var(--row-hover); color: var(--label); }
 
+    /* Scene Picker Cards (Onboarding) */
+    .scene-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .scene-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--group-bg);
+      border: 1.5px solid var(--hairline);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+    }
+    .scene-card:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+    .scene-card.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 7%, var(--group-bg));
+      box-shadow: 0 0 0 2.5px var(--accent-tint);
+    }
+    .scene-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--group-subtle);
+      color: var(--label-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .scene-card.active .scene-ico { background: var(--accent); color: #fff; }
+    .scene-name { font-size: 12.5px; font-weight: 600; color: var(--label); line-height: 1.3; }
+    .scene-desc { font-size: 11px; color: var(--label-2); margin-top: 2px; line-height: 1.4; }
+
     .conn-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--label-2); }
     .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(128, 128, 128, 0.4); }
     .conn-dot.ok { background: var(--sys-green); }
@@ -1899,38 +1939,71 @@
       </div>
 
       <div class="ob-stage">
-        <!-- Step 0: Avatar & Name -->
+        <!-- Step 0: Avatar, Name & Training Scene -->
         <div class="ob-step active" id="obStep0">
           <div class="ob-head">
-            <h2 class="ob-title">设置你的个人形象</h2>
-            <div class="ob-sub">挑一张喜欢的头像与显示名称，开启你的专属口播风格沉淀之旅。</div>
+            <h2 class="ob-title">设置个人资料与练习场景</h2>
+            <div class="ob-sub">无论是学生演讲答辩、职场汇报沟通，还是日常练口才与自媒体表达，都能为你定制出题与点评。</div>
           </div>
 
-          <div class="ob-avatar-hero">
-            <div class="ob-avatar-ring" onclick="document.getElementById('avatarInput').click()" title="点击更换头像">
+          <div class="ob-avatar-hero" style="flex-direction:row;justify-content:center;gap:16px;padding:2px 0;">
+            <div class="ob-avatar-ring" style="width:74px;height:74px;flex-shrink:0;" onclick="document.getElementById('avatarInput').click()" title="点击更换头像">
               <div class="ob-avatar-inner">
                 <img id="obAvatarImg" src="avatar.jpg" alt="头像" />
               </div>
-              <span class="ob-avatar-cam">
+              <span class="ob-avatar-cam" style="width:24px;height:24px;">
                 <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
               </span>
             </div>
-            <div style="display:flex;gap:8px;">
-              <button class="sys-btn" onclick="document.getElementById('avatarInput').click()">上传自定义头像</button>
-              <button class="sys-btn sys-btn-plain" id="obBtnResetAvatar" style="display:none;" onclick="resetAvatar()">恢复默认</button>
+            <div style="display:flex;flex-direction:column;gap:8px;min-width:220px;">
+              <input type="text" class="sys-input" id="obProfileName" placeholder="我的表达档案" />
+              <div style="display:flex;gap:6px;">
+                <button class="sys-btn sys-btn-sm" onclick="document.getElementById('avatarInput').click()">更换头像</button>
+                <button class="sys-btn sys-btn-plain sys-btn-sm" id="obBtnResetAvatar" style="display:none;" onclick="resetAvatar()">恢复默认</button>
+              </div>
             </div>
           </div>
 
-          <div class="sys-group">
-            <div class="sys-row">
-              <div class="row-info">
-                <span class="row-title">显示名称</span>
-                <span class="row-sub">展示在主界面左上角个人卡片中</span>
-              </div>
-              <div style="width:220px;">
-                <input type="text" class="sys-input" id="obProfileName" placeholder="我的口播风格" />
-              </div>
-            </div>
+          <div class="scene-grid" id="obSceneGrid">
+            <button type="button" class="scene-card active" data-scene-choice="general" onclick="applySceneChoice('general', false)">
+              <span class="scene-ico">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </span>
+              <span>
+                <div class="scene-name">通用口才</div>
+                <div class="scene-desc">即兴表达、逻辑清晰、日常沟通与演讲</div>
+              </span>
+            </button>
+
+            <button type="button" class="scene-card" data-scene-choice="student" onclick="applySceneChoice('student', false)">
+              <span class="scene-ico">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </span>
+              <span>
+                <div class="scene-name">学生演讲与答辩</div>
+                <div class="scene-desc">课堂展示、答辩追问、辩论与校园面试</div>
+              </span>
+            </button>
+
+            <button type="button" class="scene-card" data-scene-choice="workplace" onclick="applySceneChoice('workplace', false)">
+              <span class="scene-ico">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+              </span>
+              <span>
+                <div class="scene-name">职场汇报与沟通</div>
+                <div class="scene-desc">结论先行、向上汇报、复盘与方案宣讲</div>
+              </span>
+            </button>
+
+            <button type="button" class="scene-card" data-scene-choice="creator" onclick="applySceneChoice('creator', false)">
+              <span class="scene-ico">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              </span>
+              <span>
+                <div class="scene-name">自媒体与口播</div>
+                <div class="scene-desc">观点输出、讲故事与个人风格档案沉淀</div>
+              </span>
+            </button>
           </div>
         </div>
 
@@ -2009,7 +2082,7 @@
                     <span class="row-title">麦克风录音权限</span>
                     <span class="tag-pill neutral" id="obMicPermTag">检测中</span>
                   </div>
-                  <span class="row-sub" id="obMicPermGuide">用于录制 10 分钟口播训练音频</span>
+                  <span class="row-sub" id="obMicPermGuide">用于录制口才表达训练音频</span>
                 </div>
               </div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -2025,10 +2098,10 @@
                 </span>
                 <div class="row-info">
                   <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="row-title">本地存储与文案规则写入</span>
+                    <span class="row-title">本地存储与档案导出权限</span>
                     <span class="tag-pill neutral" id="obFilesPermTag">检测中</span>
                   </div>
-                  <span class="row-sub" id="obFilesPermGuide">用于保存本地数据及同步个人口播风格档案</span>
+                  <span class="row-sub" id="obFilesPermGuide">用于保存本地录音记录及导出个人表达档案</span>
                 </div>
               </div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -2098,7 +2171,7 @@
       </span>
       <input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="handleAvatarFile(this.files[0])" />
       <span style="min-width:0;">
-        <div class="profile-name" id="sideProfileName">我的口播风格</div>
+        <div class="profile-name" id="sideProfileName">我的表达档案</div>
         <div class="profile-sub" id="sideProfileSub">L1 刚起步 · 0 字</div>
       </span>
     </div>
@@ -2109,7 +2182,7 @@
           <span class="sys-badge red">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
           </span>
-          <span>练声</span>
+          <span>练口才</span>
         </span>
       </button>
 
@@ -2128,7 +2201,7 @@
           <span class="sys-badge purple">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12h3l2.5-6 4 12 2.5-6H21"/></svg>
           </span>
-          <span>风格档案</span>
+          <span>表达档案</span>
         </span>
         <span class="nav-right-meta" id="tabLevel">L1</span>
       </button>
@@ -2159,7 +2232,7 @@
   <!-- Right Detail Area -->
   <section class="detail-area">
     <header class="detail-header">
-      <div class="detail-header-title" id="detailTitle">练声</div>
+      <div class="detail-header-title" id="detailTitle">练口才</div>
       <div class="detail-header-drag" data-tauri-drag-region></div>
 
       <div class="detail-header-actions" id="act-train">
@@ -2182,10 +2255,10 @@
       </div>
 
       <div class="detail-header-actions" id="act-style" style="display:none;">
-        <button class="sys-btn" onclick="manualSyncStyle()">同步到文案规则</button>
+        <button class="sys-btn" onclick="manualSyncStyle()">导出表达档案</button>
         <button id="btnDeepRefine" class="sys-btn sys-btn-accent" onclick="runDeepRefine()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg>
-          <span id="btnDeepRefineText">DeepSeek 深度提炼</span>
+          <span id="btnDeepRefineText">AI 深度点评</span>
         </button>
       </div>
 
@@ -2204,12 +2277,25 @@
         <div id="permReminderArea"></div>
         <div id="draftArea"></div>
 
-        <!-- Mode Selector Row (System Settings Grouped Style) -->
+        <!-- Scene & Mode Selector (System Settings Grouped Style) -->
         <div class="sys-group">
           <div class="sys-row">
             <div class="row-info">
+              <span class="row-title">练习场景</span>
+              <span class="row-sub" id="sceneSubText">日常即兴表达、逻辑清晰度与公众演讲</span>
+            </div>
+            <div class="sys-seg" id="trainSceneSeg">
+              <button type="button" class="active" data-scene-choice="general" onclick="applySceneChoice('general', true)">通用</button>
+              <button type="button" data-scene-choice="student" onclick="applySceneChoice('student', true)">学生</button>
+              <button type="button" data-scene-choice="workplace" onclick="applySceneChoice('workplace', true)">职场</button>
+              <button type="button" data-scene-choice="creator" onclick="applySceneChoice('creator', true)">自媒体</button>
+            </div>
+          </div>
+
+          <div class="sys-row">
+            <div class="row-info">
               <span class="row-title">出题形式</span>
-              <span class="row-sub">一个词、辩题或开放问题，也可以直接改写下方题目</span>
+              <span class="row-sub">一个词、辩题或场景问题，也可以直接输入你想练习的题目</span>
             </div>
             <div class="sys-seg" id="modeSeg">
               <button type="button" class="active" data-mode="any" onclick="setMode('any')">随便</button>
@@ -2230,13 +2316,13 @@
             </div>
 
             <div class="topic-content-wrap">
-              <textarea id="topicTitleInput" class="topic-textarea" rows="1" placeholder="点击右上角「换一题」生成题目，或直接输入你想聊的话题..." oninput="autoGrowTitle()"></textarea>
+              <textarea id="topicTitleInput" class="topic-textarea" rows="1" placeholder="点击右上角「换一题」生成题目，或直接输入你想练习的话题 / 演讲提纲..." oninput="autoGrowTitle()"></textarea>
               <div class="topic-notice" id="topicNotice" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
 
               <div class="disclosure">
                 <button id="promptsToggleBtn" class="disclosure-btn" onclick="togglePrompts()">
                   <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-                  <span>展开 3 个防卡壳提示</span>
+                  <span>展开 3 个思路提示</span>
                 </button>
                 <ul id="promptsList" class="disclosure-list hidden"></ul>
               </div>
@@ -2263,9 +2349,9 @@
             <svg class="ico" style="width:24px;height:24px;" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
           </div>
           <div class="empty-title">还没有录音记录</div>
-          <div class="empty-desc">去「练声」录下你的第一段 10 分钟表达，或直接拖入手机录好的音频，本机会自动离线转文字并提炼你的口播风格。</div>
+          <div class="empty-desc">去「练口才」录下你的第一段表达，或直接拖入手机录好的音频，本机自动离线转文字并生成五维表达评分。</div>
           <div class="empty-actions">
-            <button class="sys-btn sys-btn-accent" onclick="switchTab('train')">去练声</button>
+            <button class="sys-btn sys-btn-accent" onclick="switchTab('train')">去练口才</button>
             <button class="sys-btn" onclick="document.getElementById('importInput').click()">导入音频</button>
           </div>
         </div>
@@ -2289,7 +2375,7 @@
       <section id="view-style" class="view wide">
         <div class="kpi-grid" id="kpiRow"></div>
 
-        <div class="group-header">口播评分成长曲线</div>
+        <div class="group-header">表达评分成长曲线</div>
         <div class="sys-group" style="padding:14px 16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <span style="font-size:12px;color:var(--label-2);" id="trendSubtitle">最近已转写录音的五维综合得分走势</span>
@@ -2298,25 +2384,25 @@
           <div class="trend-chart-wrap" id="scoreTrendChart"></div>
         </div>
 
-        <div class="group-header">写稿语感规律</div>
+        <div class="group-header">个人表达规律与建议</div>
         <div class="sys-group" style="padding:14px 16px;">
           <ol class="rules-ol" id="autoRulesList"></ol>
         </div>
 
         <div class="two-col">
           <div class="sys-group" style="padding:14px 16px;">
-            <div class="row-title" style="margin-bottom:10px;">高频口癖与衔接词</div>
+            <div class="row-title" style="margin-bottom:10px;">常用衔接词与口头禅</div>
             <div id="connectorsCloud" class="token-list"></div>
-            <div class="row-title" style="margin:14px 0 10px;">高频词 / 英文词</div>
+            <div class="row-title" style="margin:14px 0 10px;">高频词 / 专业术语</div>
             <div id="phrasesCloud" class="token-list"></div>
           </div>
           <div class="sys-group" style="padding:14px 16px;">
-            <div class="row-title" style="margin-bottom:10px;">标星的「最像我说的话」</div>
+            <div class="row-title" style="margin-bottom:10px;">收藏的精彩原话</div>
             <div id="quotesList"></div>
           </div>
         </div>
 
-        <div class="group-header">同步到文案规则的档案预览</div>
+        <div class="group-header">个人表达档案预览</div>
         <div class="sys-group" style="padding:14px 16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span style="font-size:11px;color:var(--label-2);" id="styleExportSub"></span>
@@ -2398,7 +2484,7 @@
               </span>
               <div class="row-info">
                 <span class="row-title">自定义头像</span>
-                <span class="row-sub">支持 JPG / PNG / WebP，自动居中裁切并存入本地数据库</span>
+                <span class="row-sub">支持 JPG / PNG / WebP，自动居中裁切并保存在本机</span>
               </div>
             </div>
             <div style="display:flex;gap:6px;">
@@ -2413,7 +2499,20 @@
               <span class="row-sub">展示在左侧边栏头像旁</span>
             </div>
             <div style="width:220px;">
-              <input type="text" class="sys-input" id="setProfileName" placeholder="我的口播风格" />
+              <input type="text" class="sys-input" id="setProfileName" placeholder="我的表达档案" />
+            </div>
+          </div>
+
+          <div class="sys-row">
+            <div class="row-info">
+              <span class="row-title">默认练习场景</span>
+              <span class="row-sub">决定 AI 出题题材、提示思路与点评方向</span>
+            </div>
+            <div class="sys-seg" id="genSceneSeg">
+              <button type="button" data-scene-choice="general" onclick="applySceneChoice('general', false)">通用</button>
+              <button type="button" data-scene-choice="student" onclick="applySceneChoice('student', false)">学生</button>
+              <button type="button" data-scene-choice="workplace" onclick="applySceneChoice('workplace', false)">职场</button>
+              <button type="button" data-scene-choice="creator" onclick="applySceneChoice('creator', false)">自媒体</button>
             </div>
           </div>
 
@@ -2482,35 +2581,35 @@
           <div style="font-size:11px;color:var(--label-3);user-select:text;" id="genAsrDirText"></div>
         </div>
 
-        <div class="group-header">训练与同步</div>
+        <div class="group-header">练习与导出</div>
         <div class="sys-group">
           <div class="sys-row">
             <div class="row-info">
-              <span class="row-title">每次训练目标时长</span>
-              <span class="row-sub">建议至少 10 分钟，更能显露真实口播节奏</span>
+              <span class="row-title">每次练习目标时长</span>
+              <span class="row-sub">答辩/汇报推荐 3–5 分钟，深度表达推荐 10 分钟以上</span>
             </div>
             <div class="sys-seg" id="targetMinSeg">
+              <button type="button" data-min="3" onclick="selectTargetMin(3)">3分</button>
               <button type="button" data-min="5" onclick="selectTargetMin(5)">5分</button>
               <button type="button" data-min="10" onclick="selectTargetMin(10)">10分</button>
               <button type="button" data-min="15" onclick="selectTargetMin(15)">15分</button>
-              <button type="button" data-min="20" onclick="selectTargetMin(20)">20分</button>
             </div>
           </div>
 
           <div class="sys-row">
             <div class="row-info">
-              <span class="row-title">转写后自动同步文案规则</span>
-              <span class="row-sub">自动更新「文案规则/我的个人口播风格档案.md」</span>
+              <span class="row-title">转写后自动更新本地档案文件</span>
+              <span class="row-sub">每次转写完成自动将最新表达档案写入下方指定路径</span>
             </div>
             <label class="mac-switch">
-              <input type="checkbox" id="setAutoSync" onchange="saveSettingsNow('已更新自动同步开关')" />
+              <input type="checkbox" id="setAutoSync" onchange="saveSettingsNow('已更新自动导出开关')" />
               <span class="mac-switch-track"></span>
             </label>
           </div>
 
           <div class="sys-row stack">
             <div class="row-info">
-              <span class="row-title">风格档案保存路径</span>
+              <span class="row-title">表达档案导出路径</span>
             </div>
             <input type="text" class="sys-input" id="setExportPath" />
           </div>
@@ -2524,12 +2623,12 @@
           </div>
         </div>
 
-        <div class="group-header">口播偏好与常用词</div>
+        <div class="group-header">表达目标与常用词</div>
         <div class="sys-group">
           <div class="sys-row stack">
             <div class="row-info">
-              <span class="row-title">个人补充偏好与禁用词</span>
-              <span class="row-sub">例如：不喊家人们、少用感叹号、喜欢用日常小事打比方</span>
+              <span class="row-title">个人练习目标与提醒</span>
+              <span class="row-sub">例如：少说「然后」「那个」、汇报先说结论、语速放慢一点</span>
             </div>
             <textarea class="sys-input" id="setCustomNotes" rows="3"></textarea>
           </div>
@@ -2537,7 +2636,7 @@
           <div class="sys-row stack">
             <div class="row-info">
               <span class="row-title">常用词与专有名词</span>
-              <span class="row-sub">填写常见人名、英文术语和自媒体词汇，提升离线转写准确度</span>
+              <span class="row-sub">填写专业术语、学科名词、公司项目名或英文词，提升转写准确度</span>
             </div>
             <textarea class="sys-input" id="setInitialPrompt" rows="2"></textarea>
           </div>
@@ -2547,7 +2646,7 @@
         <div class="sys-group">
           <div class="sys-row">
             <div class="row-info">
-              <span class="row-title">口播练声室 <span id="appVersionText" style="color:var(--label-2);font-weight:400;">v1.4.0</span></span>
+              <span class="row-title">口播练声室 <span id="appVersionText" style="color:var(--label-2);font-weight:400;">v1.5.0</span></span>
               <span class="row-sub" id="updateStatusText">从 GitHub Releases 检查最新版本</span>
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
@@ -2734,19 +2833,26 @@ const ICONS = {
 };
 
 const TAB_TITLES = {
-  train: '练声',
+  train: '练口才',
   sessions: '录音记录',
-  style: '风格档案',
+  style: '表达档案',
   ai: 'AI 出题',
   general: '通用',
+};
+
+const SCENE_META = {
+  general: { name: '通用口才', sub: '日常即兴表达、逻辑清晰度与公众演讲' },
+  student: { name: '学生演讲与答辩', sub: '课堂展示、论文答辩、辩论赛与求职面试' },
+  workplace: { name: '职场汇报与沟通', sub: '结论先行、向上汇报、项目复盘与方案宣讲' },
+  creator: { name: '自媒体与口播', sub: '观点表达、讲故事与个人风格档案沉淀' },
 };
 
 const app = {
   platform: 'macos',
   tab: 'train',
-  draftTargetMin: 10,
+  draftTargetMin: 5,
   draftModelPreset: 'deepseek-flash',
-  settings: { target_minutes: 10, deepseek_model: 'deepseek-flash', deepseek_base_url: 'https://api.deepseek.com', profile_name: '我的口播风格', theme_mode: 'system', asr_model_path: '' },
+  settings: { target_minutes: 5, deepseek_model: 'deepseek-flash', deepseek_base_url: 'https://api.deepseek.com', profile_name: '我的表达档案', theme_mode: 'system', training_scene: 'general', asr_model_path: '' },
   customAvatar: '',
   asr: { has_local_model: false, selected_model_path: '', models_dir: '', models: [] },
   asrDlPoll: null,
@@ -2917,7 +3023,7 @@ async function generateNewTopic(silentIfNoKey = false) {
   notice.innerHTML = '';
 
   try {
-    const card = await invoke('generate_topic', { mode: app.mode });
+    const card = await invoke('generate_topic', { mode: app.mode, scene: app.settings.training_scene || 'general' });
     if (box) box.classList.remove('loading');
     applyTopicCard(card);
   } catch (e) {
@@ -3528,10 +3634,10 @@ function renderDetail() {
           <div class="seg-item-row" data-seg-idx="${i}">
             <div class="seg-ts" onclick="seekTo(${seg.start})" title="点击跳转到此处原声">${fmt(seg.start)}</div>
             <div class="seg-txt">${esc(seg.text)}</div>
-            <button class="sys-btn sys-btn-sm ${st ? 'sys-btn-accent starred' : 'sys-btn-plain star-btn'}" onclick="toggleStar(${i})">${st ? ICONS.starFilled : ICONS.starOutline}<span>像我</span></button>
+            <button class="sys-btn sys-btn-sm ${st ? 'sys-btn-accent starred' : 'sys-btn-plain star-btn'}" onclick="toggleStar(${i})">${st ? ICONS.starFilled : ICONS.starOutline}<span>佳句</span></button>
           </div>
         `).join('')}</div>`
-      : `<div style="padding:28px 12px;text-align:center;font-size:12px;color:var(--label-3);">还没有标星的句子，点击每段右侧「像我」即可收藏</div>`;
+      : `<div style="padding:28px 12px;text-align:center;font-size:12px;color:var(--label-3);">还没有标星的句子，点击每段右侧「佳句」即可收藏</div>`;
   } else {
     body = `<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"><textarea class="sys-input" id="fullEdit" rows="16" style="line-height:1.78;">${esc(s.transcript || '')}</textarea><div style="display:flex;justify-content:flex-end;"><button class="sys-btn sys-btn-accent sys-btn-sm" onclick="saveFullText()">保存修改</button></div></div>`;
   }
@@ -3602,7 +3708,7 @@ async function toggleStar(idx) {
   const s = app.activeSession; const seg = s.segments[idx]; if (!seg) return;
   let quotes = Array.isArray(s.quotes) ? [...s.quotes] : [];
   const i = quotes.findIndex(q => q.text === seg.text);
-  if (i >= 0) { quotes.splice(i, 1); toast('已取消标星'); } else { quotes.push({ text: seg.text, start: seg.start, note: '' }); toast('已收藏为「最像我说的话」'); }
+  if (i >= 0) { quotes.splice(i, 1); toast('已取消收藏'); } else { quotes.push({ text: seg.text, start: seg.start, note: '' }); toast('已收藏为精彩原话'); }
   app.activeSession = await invoke('update_session', { sessionId: s.id, quotes });
   renderDetail(); loadSessions();
 }
@@ -3635,18 +3741,18 @@ async function loadStyle() {
   if (!data) return;
   const a = data.analysis; const sm = a.summary;
   document.getElementById('styleExportSub').textContent = data.rule_export_path;
-  document.getElementById('syncBadge').textContent = data.rule_file_exists ? '已接入文案规则' : '待同步';
+  document.getElementById('syncBadge').textContent = data.rule_file_exists ? '已同步到本地档案' : '待导出';
 
   document.getElementById('kpiRow').innerHTML = `
-    <div class="kpi-box"><div class="kpi-label">风格成熟度</div><div class="kpi-val" style="color:var(--sys-green-text);">${sm.maturity.level} ${sm.maturity.label}</div><div class="kpi-sub">进度 ${sm.maturity.score}/100</div></div>
-    <div class="kpi-box"><div class="kpi-label">平均口播评分</div><div class="kpi-val" style="color:var(--accent);">${sm.avg_score ? sm.avg_score + ' 分' : '-'}</div><div class="kpi-sub">${sm.best_score ? `最高 ${sm.best_score} 分` : '完成转写后自动评分'}${sm.avg_self_rating ? ` · 自评 ${sm.avg_self_rating}★` : ''}</div></div>
-    <div class="kpi-box"><div class="kpi-label">累计语料</div><div class="kpi-val">${sm.total_chars.toLocaleString()} 字</div><div class="kpi-sub">${sm.transcribed_sessions} 期 · ${sm.total_minutes} 分钟</div></div>
-    <div class="kpi-box"><div class="kpi-label">语速与气口</div><div class="kpi-val">${sm.avg_cpm || '-'} <span style="font-size:12px;font-weight:500;color:var(--label-2);">字/分</span></div><div class="kpi-sub">气口 ${sm.avg_clause_len || '-'} 字 · 问句 ${sm.question_ratio}%</div></div>
+    <div class="kpi-box"><div class="kpi-label">表达成熟度</div><div class="kpi-val" style="color:var(--sys-green-text);">${sm.maturity.level} ${sm.maturity.label}</div><div class="kpi-sub">进度 ${sm.maturity.score}/100</div></div>
+    <div class="kpi-box"><div class="kpi-label">平均表达评分</div><div class="kpi-val" style="color:var(--accent);">${sm.avg_score ? sm.avg_score + ' 分' : '-'}</div><div class="kpi-sub">${sm.best_score ? `最高 ${sm.best_score} 分` : '完成转写后自动评分'}${sm.avg_self_rating ? ` · 自评 ${sm.avg_self_rating}★` : ''}</div></div>
+    <div class="kpi-box"><div class="kpi-label">累计练习</div><div class="kpi-val">${sm.total_chars.toLocaleString()} 字</div><div class="kpi-sub">${sm.transcribed_sessions} 次 · ${sm.total_minutes} 分钟</div></div>
+    <div class="kpi-box"><div class="kpi-label">语速与节奏</div><div class="kpi-val">${sm.avg_cpm || '-'} <span style="font-size:12px;font-weight:500;color:var(--label-2);">字/分</span></div><div class="kpi-sub">每气口 ${sm.avg_clause_len || '-'} 字 · 问句 ${sm.question_ratio}%</div></div>
   `;
   renderScoreTrendChart(a.score_trend || [], sm.best_score || 0);
   document.getElementById('autoRulesList').innerHTML = (a.style_rules_preview && a.style_rules_preview.length)
     ? a.style_rules_preview.map(r => `<li>${esc(r)}</li>`).join('')
-    : '<li style="color:var(--label-3);list-style:none;margin-left:-18px;">录完第一段音频后自动提炼你的语速、断句、视角和口癖规律。</li>';
+    : '<li style="color:var(--label-3);list-style:none;margin-left:-18px;">完成第一段练习录音后，这里会自动总结你的语速、断句、逻辑与衔接习惯。</li>';
   document.getElementById('connectorsCloud').innerHTML = a.top_connectors.length
     ? a.top_connectors.slice(0, 14).map(c => `<div class="token"><strong>${esc(c.word)}</strong><span>${c.count}</span></div>`).join('')
     : '<span style="font-size:12px;color:var(--label-3);">完成录音转写后自动统计</span>';
@@ -3656,7 +3762,7 @@ async function loadStyle() {
     : '<span style="font-size:12px;color:var(--label-3);">暂无数据</span>';
   document.getElementById('quotesList').innerHTML = a.favorite_quotes.length
     ? a.favorite_quotes.slice(0, 8).map(q => `<div class="quote-row">“${esc(q.text)}”</div>`).join('')
-    : '<div style="font-size:12px;color:var(--label-3);">在「录音记录」中点击「像我」即可收藏原声金句。</div>';
+    : '<div style="font-size:12px;color:var(--label-3);">在「录音记录」中点击「佳句」即可收藏精彩原话。</div>';
   document.getElementById('mdPreview').textContent = data.markdown || '';
 }
 
@@ -3840,14 +3946,38 @@ async function openPermissionSettings(target = 'microphone') {
   }
 }
 
-async function manualSyncStyle() { try { await invoke('sync_style_profile'); toast('已同步到文案规则，以后写稿自动生效'); await loadStyle(); } catch (e) { toast('同步失败：' + e); } }
+async function manualSyncStyle() { try { await invoke('sync_style_profile'); toast('已导出最新个人表达档案'); await loadStyle(); } catch (e) { toast('导出失败：' + e); } }
 
 async function runDeepRefine() {
   const btn = document.getElementById('btnDeepRefine'); const txt = document.getElementById('btnDeepRefineText');
-  btn.disabled = true; txt.textContent = '分析中...';
-  try { await invoke('deep_refine_style'); toast('已完成 DeepSeek 深度口播风格提炼，并写入文案规则'); await loadStyle(); }
+  btn.disabled = true; txt.textContent = '点评中...';
+  try { await invoke('deep_refine_style'); toast('已完成 AI 深度点评并写入表达档案'); await loadStyle(); }
   catch (e) { toast(String(e)); }
-  finally { btn.disabled = false; txt.textContent = 'DeepSeek 深度提炼'; }
+  finally { btn.disabled = false; txt.textContent = 'AI 深度点评'; }
+}
+
+function syncSceneButtons(scene) {
+  const clean = SCENE_META[scene] ? scene : 'general';
+  document.querySelectorAll('[data-scene-choice]').forEach(el => {
+    el.classList.toggle('active', el.dataset.sceneChoice === clean);
+  });
+  const sub = document.getElementById('sceneSubText');
+  if (sub) sub.textContent = SCENE_META[clean].sub;
+}
+
+async function applySceneChoice(scene, refreshTopic = false) {
+  const clean = SCENE_META[scene] ? scene : 'general';
+  syncSceneButtons(clean);
+  if (app.settings) app.settings.training_scene = clean;
+  try {
+    app.settings = await invoke('set_training_scene', { scene: clean });
+    if (refreshTopic) {
+      toast(`已切换到「${SCENE_META[clean].name}」场景`);
+      generateNewTopic(true);
+    }
+  } catch (e) {
+    toast('切换场景失败：' + e);
+  }
 }
 
 /* ==================== SETTINGS PANES (AI & GENERAL) ==================== */
@@ -4103,9 +4233,10 @@ function openOnboarding(step = 0) {
   app.onboardingOpen = true;
   app.obStep = step;
   const pn = document.getElementById('obProfileName');
-  if (pn) pn.value = (app.settings?.profile_name || '我的口播风格').trim();
+  if (pn) pn.value = (app.settings?.profile_name || '我的表达档案').trim();
   applyAvatarUI();
   syncThemeButtons(app.settings?.theme_mode || 'system');
+  syncSceneButtons(app.settings?.training_scene || 'general');
 
   const layer = document.getElementById('onboardingLayer');
   const shell = document.getElementById('mainShell');
@@ -4214,7 +4345,7 @@ function populateSettingsUI() {
   if (pnInput) pnInput.value = pname;
   if (pnSide) pnSide.textContent = pname;
 
-  const mins = [5, 10, 15, 20].includes(s.target_minutes) ? s.target_minutes : 10;
+  const mins = [3, 5, 10, 15].includes(s.target_minutes) ? s.target_minutes : 5;
   app.draftTargetMin = mins;
   document.querySelectorAll('#targetMinSeg button').forEach(b => b.classList.toggle('active', parseInt(b.dataset.min, 10) === mins));
 
@@ -4225,24 +4356,26 @@ function populateSettingsUI() {
 
   applyAvatarUI();
   syncThemeButtons(s.theme_mode || 'system');
+  syncSceneButtons(s.training_scene || 'general');
   renderAsrLists();
   syncSystemAppearance();
 }
 
 async function saveSettingsNow(msg = '设置已保存') {
   const model = (app.draftModelPreset === 'custom' ? document.getElementById('setModel').value.trim() : app.draftModelPreset) || 'deepseek-flash';
-  const pname = (document.getElementById('setProfileName')?.value || '').trim() || '我的口播风格';
+  const pname = (document.getElementById('setProfileName')?.value || '').trim() || '我的表达档案';
   const next = {
     deepseek_api_key: document.getElementById('setApiKey').value.trim(),
     deepseek_model: model,
     deepseek_base_url: document.getElementById('setBaseUrl').value.trim() || 'https://api.deepseek.com',
-    target_minutes: app.draftTargetMin || 10,
+    target_minutes: app.draftTargetMin || 5,
     custom_notes: document.getElementById('setCustomNotes').value,
     initial_prompt: document.getElementById('setInitialPrompt').value,
     rule_export_path: document.getElementById('setExportPath').value.trim(),
     auto_sync_rule_file: document.getElementById('setAutoSync').checked,
     profile_name: pname,
     theme_mode: app.settings.theme_mode || 'system',
+    training_scene: app.settings.training_scene || 'general',
     asr_model_path: app.settings.asr_model_path || '',
   };
   try {

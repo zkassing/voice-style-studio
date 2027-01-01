@@ -1,36 +1,35 @@
 # 口播练声室 · Voice Style Studio
 
-一款面向自媒体创作者的 **100% 纯 Rust 跨平台原生桌面软件（macOS & Windows · Tauri 2 + Rust + SQLite + whisper-rs）**。零 Python 依赖，通过「AI 随机出题 → 10 分钟长表达录音 → 本机离线 Whisper 原生转文字 → 持续沉淀个人口播风格档案」的闭环，让 AI 以后替你写稿时越来越像你亲口说的话。
+一款面向所有想提升口才与表达能力人群的 **跨平台原生桌面训练工具（macOS & Windows）**。无论是 **学生练习演讲/答辩/面试**、**职场人练习汇报/复盘/跨部门沟通**、**日常即兴表达与逻辑梳理**，还是 **自媒体创作者打磨口播与沉淀个人风格**，都能通过「AI 场景出题 → 语音实战表达 → 本机离线转文字 → 五维评分与表达档案成长」形成闭环。
 
 ## 核心特性
 
-- **100% 纯 Rust 后端（零 Python 依赖）**：内置 `whisper-rs`（macOS 启用 Metal GPU 加速）进行离线语音识别，并用纯 Rust 实现中文口播风格统计与 Markdown 档案生成；前端内置 16kHz PCM16 WAV 编码，免装 Python 与外部脚本。
-- **首次启动沉浸式设置向导**：初次打开自动引导配置 **头像与显示名称 → 浅色 / 深色 / 跟随系统主题实时预览 → 麦克风与本地目录权限检测与直达系统设置 → 自动检索本机已有离线 ASR 模型或一键下载**，完成后平滑过渡进入主程序。
-- **权限设置提醒**：首次引导、练声页顶部与「通用 → 系统权限与状态提醒」实时检测麦克风权限与本地目录读写权限，支持一键跳转 macOS「系统设置 → 隐私与安全性」或 Windows「设置 → 隐私和安全性」。
-- **五维口播表达评分 + 主观自评与成长曲线**：每次录音转写完成后由纯 Rust 离线计算 0–100 综合分与 S/A/B/C 等级（时长完成度、语速流畅度、气口节奏感、对话与网感、观点与金句）并给出 2 条针对性改进建议；支持 1–5 星主观自评持久化至 SQLite，并在「风格档案」中绘制口播评分成长曲线。
-- **本地 SQLite 数据库存储**：所有设置、录音元信息、逐字稿、人工校对文本、原声金句、防丢草稿、自定义头像与 AI 出题去重历史统一持久化到本地 `voice_style_studio.db`（内嵌 `rusqlite`）。
-- **双平台原生系统设计**：
-  - **macOS**：严格对标 macOS「系统设置」双栏布局与原生 `sidebar` 毛玻璃材质、顶部悬浮通透导航栏，自动跟随系统浅/深色、玻璃着色度与强调色。
-  - **Windows 11**：自动启用 Windows 11 原生 **Mica / Acrylic** 材质与 **Fluent Design** 风格（Segoe UI Variable 字体、右上角 Fluent 窗口控制按钮、NavigationView 左侧 3px 强调色指示条、Fluent 开关与控件、`Ctrl` 快捷键体系）。
-- **纯 AI 随机出题（DeepSeek）**：支持「随便 / 一个词 / 辩题 / 问题」四种出题形式，自动避开数据库中的历史题目，附带 3 条折叠式防卡壳提示。
-- **应用内检查更新**：在「通用 → 软件更新」中自动检测 GitHub Releases 新版本，按当前操作系统精准匹配 macOS（`.zip`）或 Windows（`.exe`）安装包下载。
+- **四大练习场景一键切换**：
+  - **通用口才**：日常即兴表达、生活洞察、公众演讲与清晰逻辑。
+  - **学生演讲与答辩**：课堂展示、论文/项目答辩追问、校园辩论与面试自我介绍。
+  - **职场汇报与沟通**：结论先行、向上汇报、项目复盘、方案宣讲与说服沟通。
+  - **自媒体与口播**：观点输出、讲故事与个人风格档案自动同步。
+- **首次启动沉浸式引导向导**：配置个人形象与练习场景 → 浅/深/跟随系统主题实时预览 → 麦克风与目录权限一键授权 → 自动检测或一键下载本机离线语音包。
+- **高灵敏度原生录音与本机离线转写**：采用 macOS CoreAudio / Windows WASAPI 原生音频采集（60fps 对数分贝高灵敏度实时音波）+ 本机离线语音转写，零 Python 依赖，数据全程保存在本地。
+- **五维表达评分 + 主观自评 + 成长曲线**：每次练习自动从「时长完成度、语速流畅度、断句与节奏、感染力与互动、逻辑与内容」五维打分并给出改进建议；支持 1–5 星主观自评，在「表达档案」中查看成长曲线与 AI 深度点评。
+- **双平台原生系统设计**：macOS 遵循系统设置双栏玻璃风格；Windows 11 自动启用 Mica/Acrylic 材质与 Fluent Design 风格。
 
 ## 本地开发与打包
 
-前置依赖：Node.js 20+、Rust Toolchain、`cmake`（编译 `whisper.cpp`）。
+前置依赖：Node.js 20+、Rust Toolchain、`cmake`。
 
 ```bash
 npm install
 npm run dev                      # 开发模式运行
-npm run build -- --bundles app   # macOS 打包 .app（含 Metal 加速）
+npm run build -- --bundles app   # macOS 打包 .app
 npm run build -- --bundles nsis  # Windows 打包 .exe 安装包
 ```
 
 ## 双平台自动发版
 
-推送 `v*` tag 后，GitHub Actions 将自动并行构建 **macOS `.zip`** 和 **Windows `.exe`** 并发布到 GitHub Releases：
+推送 `v*` tag 后，GitHub Actions 自动并行构建 **macOS `.zip`** 和 **Windows `.exe`** 并发布到 GitHub Releases：
 
 ```bash
-git tag v1.3.0
-git push origin v1.3.0
+git tag v1.5.0
+git push origin v1.5.0
 ```

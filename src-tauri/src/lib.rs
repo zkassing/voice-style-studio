@@ -41,24 +41,30 @@ pub struct Settings {
     pub profile_name: String,
     #[serde(default = "default_theme_mode")]
     pub theme_mode: String, // "system" | "light" | "dark"
+    #[serde(default = "default_training_scene")]
+    pub training_scene: String, // "general" | "student" | "workplace" | "creator"
     #[serde(default)]
     pub asr_model_path: String,
 }
 
 fn default_profile_name() -> String {
-    "我的口播风格".to_string()
+    "我的表达档案".to_string()
 }
 
 fn default_theme_mode() -> String {
     "system".to_string()
 }
 
+fn default_training_scene() -> String {
+    "general".to_string()
+}
+
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            target_minutes: 10,
+            target_minutes: 5,
             auto_sync_rule_file: true,
-            initial_prompt: "这是一段中文口播观点表达录音，请使用简体中文和自然口语标点。常见词：张有宽，AI 自媒体，Skill，Agent，Codex，Claude Code，SOP，选题，口播，流量。".to_string(),
+            initial_prompt: "这是一段中文口语表达训练录音，请使用简体中文和自然口语标点，准确识别常见专有名词与中英混用词汇。".to_string(),
             custom_notes: String::new(),
             deepseek_api_key: std::env::var("DEEPSEEK_API_KEY").unwrap_or_default(),
             deepseek_base_url: "https://api.deepseek.com".to_string(),
@@ -66,6 +72,7 @@ impl Default for Settings {
             rule_export_path: default_rule_export_path(),
             profile_name: default_profile_name(),
             theme_mode: default_theme_mode(),
+            training_scene: default_training_scene(),
             asr_model_path: String::new(),
         }
     }
@@ -82,7 +89,7 @@ fn default_rule_export_path() -> String {
     dirs::document_dir()
         .or_else(dirs::desktop_dir)
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("我的个人口播风格档案.md")
+        .join("我的个人表达档案.md")
         .to_string_lossy()
         .to_string()
 }
@@ -271,6 +278,9 @@ fn load_settings_inner(db: &Database) -> Settings {
             }
             if !matches!(s.theme_mode.as_str(), "system" | "light" | "dark") {
                 s.theme_mode = "system".to_string();
+            }
+            if !matches!(s.training_scene.as_str(), "general" | "student" | "workplace" | "creator") {
+                s.training_scene = "general".to_string();
             }
             return s;
         }
@@ -927,6 +937,20 @@ fn set_theme_mode(window: tauri::WebviewWindow, state: State<AppState>, theme_mo
 }
 
 #[tauri::command]
+fn set_training_scene(state: State<AppState>, scene: String) -> Result<Settings, String> {
+    let clean = match scene.as_str() {
+        "student" => "student",
+        "workplace" => "workplace",
+        "creator" => "creator",
+        _ => "general",
+    };
+    let mut s = load_settings_inner(&state.db);
+    s.training_scene = clean.to_string();
+    save_settings_inner(&state.db, &s)?;
+    Ok(s)
+}
+
+#[tauri::command]
 fn scan_asr_models(state: State<AppState>) -> Value {
     let s = load_settings_inner(&state.db);
     asr::scan_models(&state.data_dir, &s.asr_model_path)
@@ -1152,18 +1176,46 @@ fn open_external_url(url: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-async fn generate_topic(state: State<'_, AppState>, mode: String) -> Result<TopicCard, String> {
+async fn generate_topic(
+    state: State<'_, AppState>,
+    mode: String,
+    scene: Option<String>,
+) -> Result<TopicCard, String> {
     let settings = load_settings_inner(&state.db);
     if settings.deepseek_api_key.trim().is_empty() {
         return Err("尚未配置 DeepSeek API Key，请先在左侧「AI 出题」中填写".to_string());
     }
 
+    let active_scene = scene
+        .as_deref()
+        .filter(|s| matches!(*s, "general" | "student" | "workplace" | "creator"))
+        .unwrap_or(settings.training_scene.as_str());
+
     let recent = state.db.recent_topics(25);
     let mode_desc = match mode.as_str() {
-        "word" => "请只给出【一个词】（2-5个字的日常/情绪/现象关键词，例如：体面、松弛感、沉没成本、装熟、分寸感、将就、边界、钝感力等，不要写成长句）",
-        "debate" => "请给出【一个有争议的辩题】（二选一或反常识立场，让人立刻有冲动站队反驳，15-26字）",
-        "question" => "请给出【一个直击生活或思考的开放式问题】（像老朋友深夜聊天会问的问题，能勾出真实经历，15-28字）",
-        _ => "请在【一个词】、【一个辩题】、【一个问题】三种形式中完全随机挑一种出题",
+        "word" => "请只给出【一个词】（2-5个字的关键词或高频概念，不要写成长句）",
+        "debate" => "请给出【一个有争议的辩题】（二选一或反常识立场，让人立刻有冲动表明立场展开论述，14-26字）",
+        "question" => "请给出【一个直击场景的开放式问题或情境模拟题】（能勾出真实经历与清晰逻辑，15-30字）",
+        _ => "请在【一个词】、【一个辩题】、【一个问题/情境题】三种形式中完全随机挑一种出题",
+    };
+
+    let (scene_sys, prompt_hints) = match active_scene {
+        "student" => (
+            "你是一位专门帮在校学生练习口才、课堂展示、论文/项目答辩、校园辩论与求职面试表达的出题教练。题目要贴近学生真实生活（学习方法、社团合作、专业选择、演讲破冰、答辩追问、实习面试、读书观影感悟、宿舍与社交），接地气、不八股，能让人打开话匣子练习条理清晰的口头表达。必须只输出合法 JSON，不要输出任何额外解释或 markdown 代码块。",
+            "[\"思路提示1（先一句话亮明核心观点）\",\"思路提示2（举一个校园、学习或生活里的具体例子）\",\"思路提示3（简短收尾总结你的收获或态度）\"]",
+        ),
+        "workplace" => (
+            "你是一位专门帮职场人士练习口才、向上汇报、项目复盘、跨部门沟通、方案宣讲、说服他人与职场面试表达的出题教练。题目要贴近真实职场情境（项目延期怎么沟通、3分钟电梯汇报、如何说服不同意见的同事、年度述职亮点、一次踩坑复盘、团队协作与管理、行业看法），真实具体不空泛。必须只输出合法 JSON，不要输出任何额外解释或 markdown 代码块。",
+            "[\"思路提示1（结论先行：用一句话说清核心判断或目标）\",\"思路提示2（补事实、数据或具体经历作为支撑）\",\"思路提示3（落回下一步可执行动作或希望对方配合什么）\"]",
+        ),
+        "creator" => (
+            "你是一位专门帮自媒体与播客创作者做自由口播表达训练的出题官。题目要极有聊头、接地气、不端着、不鸡汤，让对方对着麦克风能一口气讲出真实观点与故事。题材广泛覆盖生活观察、人际关系、工作赚钱、消费习惯、微妙情绪与时代现象。必须只输出合法 JSON，不要输出任何额外解释或 markdown 代码块。",
+            "[\"防卡壳追问1（简短口语化，引导讲具体经历）\",\"防卡壳追问2（引导讲反例或吐槽）\",\"防卡壳追问3（引导落回自己的真实态度）\"]",
+        ),
+        _ => (
+            "你是一位面向所有人的日常口才与即兴表达训练教练。无论对方是想提升日常聊天自然度、公众演讲胆量，还是锻炼即兴把话说清楚的能力，请抛出一个贴近生活、有聊头、不鸡汤的题目（生活观察、人际交往、兴趣见解、成长选择、社会现象、即兴演讲主题）。必须只输出合法 JSON，不要输出任何额外解释或 markdown 代码块。",
+            "[\"思路提示1（说出你的第一反应或核心观点）\",\"思路提示2（结合一个亲身经历或身边故事展开）\",\"思路提示3（用一句话收尾，点明你的态度）\"]",
+        ),
     };
 
     let avoid = if recent.is_empty() {
@@ -1172,15 +1224,14 @@ async fn generate_topic(state: State<'_, AppState>, mode: String) -> Result<Topi
         recent.join("、")
     };
 
-    let sys = "你是一个帮自媒体创作者做「10分钟自由口播表达训练」的出题官。你的目标不是考知识点，而是抛出一个极有聊头、接地气、不端着、不鸡汤的引子，让对方对着麦克风能一口气讲 10 分钟真话。题材可以广泛覆盖生活观察、人际关系、工作赚钱、内容创作、消费习惯、微妙情绪、时代现象，不要总是局限于 AI 或自媒体套话。必须只输出合法 JSON，不要输出任何额外解释或 markdown 代码块。";
     let usr = format!(
         "{mode_desc}。\n\
         不要与以下最近出过的题目重复：{avoid}\n\
         请严格按以下 JSON 格式输出：\n\
-        {{\"kind\":\"词 或 辩题 或 问题\",\"title\":\"题目本身\",\"prompts\":[\"防卡壳追问1（简短口语化，引导讲具体经历）\",\"防卡壳追问2（引导讲反例或吐槽）\",\"防卡壳追问3（引导落回自己的真实态度）\"]}}"
+        {{\"kind\":\"词 或 辩题 或 问题\",\"title\":\"题目本身\",\"prompts\":{prompt_hints}}}"
     );
 
-    let content = call_deepseek(&settings, sys, &usr, 1.05).await?;
+    let content = call_deepseek(&settings, scene_sys, &usr, 1.05).await?;
     let v = extract_json_object(&content).ok_or_else(|| "DeepSeek 返回格式无法解析，请再点一次「换一题」".to_string())?;
     let kind = v["kind"].as_str().unwrap_or("问题").trim().to_string();
     let title = v["title"].as_str().unwrap_or("").trim().to_string();
@@ -1540,16 +1591,56 @@ async fn deep_refine_style(state: State<'_, AppState>) -> Result<Value, String> 
         .collect::<Vec<_>>()
         .join("\n\n---\n\n");
 
-    let sys = "你是顶级的中文口播语言风格分析师。请根据用户真实录音的原始逐字稿，精准提炼其真实口播人格和写作铁律，输出简洁、可执行、无空话的 Markdown（不要写一级/二级标题，从三级标题 ### 开始），所有结论必须引用用户原话作证。";
-    let usr = format!(
-        "请基于以下 {} 期真实录音逐字稿，提炼本人的个人口播风格，包含：\n\
-        ### 1. 思维切入与展开路径\n\
-        ### 2. 情绪底色与说话身段（及绝对不会说的油腻/AI词）\n\
-        ### 3. 独特表达习惯与比喻手感\n\
-        ### 4. 给 AI 替我写稿时的 5 条最高优先级铁律\n\n\
-        真实录音逐字稿如下：\n\n{corpus}",
-        samples.len()
-    );
+    let (sys, usr) = match settings.training_scene.as_str() {
+        "student" => (
+            "你是顶级的口才与演讲答辩教练。请根据学生的真实练习录音逐字稿，输出简洁、客观、可落地的 Markdown 教练报告（从三级标题 ### 开始），所有结论必须引用原话作证。",
+            format!(
+                "请基于以下 {} 次真实口才练习逐字稿，为这位学生生成表达诊断与提升方案：\n\
+                ### 1. 逻辑骨架与切入方式（是否观点清晰、有条理）\n\
+                ### 2. 表达亮点与感染力（值得保留的自然风格与好例子）\n\
+                ### 3. 容易卡壳、重复或削弱说服力的习惯\n\
+                ### 4. 下次课堂发言 / 答辩 / 面试可直接落地的 3 条训练建议\n\n\
+                真实录音逐字稿如下：\n\n{corpus}",
+                samples.len()
+            ),
+        ),
+        "workplace" => (
+            "你是顶级的职场沟通与向上汇报教练。请根据用户的真实口语练习逐字稿，输出简洁、犀利、可落地的 Markdown 教练报告（从三级标题 ### 开始），所有结论必须引用原话作证。",
+            format!(
+                "请基于以下 {} 次真实表达训练逐字稿，生成职场沟通与汇报诊断报告：\n\
+                ### 1. 结论先行与结构化表达能力\n\
+                ### 2. 听众视角与说服力亮点\n\
+                ### 3. 容易显得啰嗦、发散或缺乏重点的语言习惯\n\
+                ### 4. 下次汇报 / 复盘 / 跨部门沟通立即可用的 3 条改进动作\n\n\
+                真实录音逐字稿如下：\n\n{corpus}",
+                samples.len()
+            ),
+        ),
+        "creator" => (
+            "你是顶级的中文口播语言风格分析师。请根据用户真实录音的原始逐字稿，精准提炼其真实口播人格和写作铁律，输出简洁、可执行、无空话的 Markdown（不要写一级/二级标题，从三级标题 ### 开始），所有结论必须引用用户原话作证。",
+            format!(
+                "请基于以下 {} 期真实录音逐字稿，提炼本人的个人口播风格，包含：\n\
+                ### 1. 思维切入与展开路径\n\
+                ### 2. 情绪底色与说话身段（及绝对不会说的油腻/套话）\n\
+                ### 3. 独特表达习惯与比喻手感\n\
+                ### 4. 给 AI 替我写稿时的 5 条最高优先级铁律\n\n\
+                真实录音逐字稿如下：\n\n{corpus}",
+                samples.len()
+            ),
+        ),
+        _ => (
+            "你是顶级的口才与个人表达教练。请根据用户的真实练习录音逐字稿，精准剖析其个人语言风格与口才强弱项，输出简洁、可执行、无空话的 Markdown（从三级标题 ### 开始），所有结论必须引用原话作证。",
+            format!(
+                "请基于以下 {} 次真实口才训练逐字稿，生成个人表达风格与提升报告：\n\
+                ### 1. 思维展开方式与逻辑条理\n\
+                ### 2. 个人说话特色、情绪底色与亲和力亮点\n\
+                ### 3. 高频口癖与影响清晰度的表达习惯\n\
+                ### 4. 接下来日常练习口才的 4 条实用建议\n\n\
+                真实录音逐字稿如下：\n\n{corpus}",
+                samples.len()
+            ),
+        ),
+    };
 
     let refined = call_deepseek(&settings, sys, &usr, 0.5).await?;
     state.db.set_kv("ai_style_profile", refined.trim())?;
@@ -1775,6 +1866,7 @@ pub fn run() {
             get_bootstrap,
             complete_onboarding,
             set_theme_mode,
+            set_training_scene,
             check_system_permissions,
             request_microphone_permission,
             open_permission_settings,
