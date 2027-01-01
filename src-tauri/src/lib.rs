@@ -1,11 +1,13 @@
 mod analyzer;
 mod asr;
 mod db;
+mod recorder;
 
 use asr::DownloadManager;
 use base64::Engine;
 use chrono::Local;
 use db::{Database, DraftRecord, QuoteItem, SessionRecord};
+use recorder::NativeRecorder;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::fs;
@@ -99,7 +101,34 @@ pub struct AppState {
     pub data_dir: PathBuf,
     pub db: Arc<Database>,
     pub downloader: Arc<DownloadManager>,
+    pub recorder: Arc<NativeRecorder>,
     pub audio_port: u16,
+}
+
+#[cfg(target_os = "macos")]
+extern "C" {
+    fn vss_mic_auth_status() -> i32;
+    fn vss_mic_request_access() -> i32;
+}
+
+fn native_mic_status() -> &'static str {
+    #[cfg(target_os = "macos")]
+    {
+        match unsafe { vss_mic_auth_status() } {
+            3 => "granted",
+            2 => "denied",
+            1 => "restricted",
+            _ => "prompt",
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        if NativeRecorder::has_input_device() {
+            "granted"
+        } else {
+            "denied"
+        }
+    }
 }
 
 fn current_platform() -> &'static str {
@@ -593,6 +622,8 @@ fn check_system_permissions_inner(data_dir: &Path, settings: &Settings) -> Value
 
     json!({
         "platform": current_platform(),
+        "mic_status": native_mic_status(),
+        "has_mic_device": NativeRecorder::has_input_device(),
         "data_dir_writable": data_writable,
         "export_dir_writable": export_writable,
         "export_dir": export_parent.to_string_lossy(),
@@ -605,6 +636,161 @@ fn check_system_permissions_inner(data_dir: &Path, settings: &Settings) -> Value
 fn check_system_permissions(state: State<AppState>) -> Value {
     let settings = load_settings_inner(&state.db);
     check_system_permissions_inner(&state.data_dir, &settings)
+}
+
+#[tauri::command]
+async fn request_microphone_permission(state: State<'_, AppState>) -> Result<Value, String> {
+    #[cfg(target_os = "macos")]
+    {
+        let code = tokio::task::spawn_blocking(|| unsafe { vss_mic_request_access() })
+            .await
+            .map_err(|e| format!("请求麦克风权限线程异常: {e}"))?;
+        let mic_status = match code {
+            3 => "granted",
+            2 => "denied",
+            1 => "restricted",
+            _ => "prompt",
+        };
+        let settings = load_settings_inner(&state.db);
+        let mut perm = check_system_permissions_inner(&state.data_dir, &settings);
+        perm["mic_status"] = json!(mic_status);
+        return Ok(perm);
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        let settings = load_settings_inner(&state.db);
+        Ok(check_system_permissions_inner(&state.data_dir, &settings))
+    }
+}
+
+/* ==================== NATIVE RUST RECORDER COMMANDS ==================== */
+
+#[tauri::command]
+async fn rec_start(state: State<'_, AppState>) -> Result<Value, String> {
+    #[cfg(target_os = "macos")]
+    {
+        let code = tokio::task::spawn_blocking(|| unsafe { vss_mic_request_access() })
+            .await
+            .map_err(|e| format!("请求麦克风权限异常: {e}"))?;
+        if code != 3 {
+            return Err("MACOS_MIC_DENIED".to_string());
+        }
+    }
+    state.recorder.start()
+}
+
+#[tauri::command]
+fn rec_pause(state: State<AppState>) -> Value {
+    state.recorder.set_paused(true)
+}
+
+#[tauri::command]
+fn rec_resume(state: State<AppState>) -> Value {
+    state.recorder.set_paused(false)
+}
+
+#[tauri::command]
+fn rec_status(state: State<AppState>) -> Value {
+    state.recorder.status()
+}
+
+#[tauri::command]
+fn rec_backup_draft(
+    state: State<AppState>,
+    draft_id: String,
+    topic_title: String,
+    category: String,
+) -> Result<Value, String> {
+    let clean_id: String = draft_id
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
+        .collect();
+    let ddir = state.data_dir.join("drafts").join(&clean_id);
+    fs::create_dir_all(&ddir).map_err(|e| e.to_string())?;
+    let fname = "recording.wav".to_string();
+    let dest = ddir.join(&fname);
+    let (dur, size_bytes) = state.recorder.snapshot_to_wav16k(&dest)?;
+
+    state.db.upsert_draft(&DraftRecord {
+        draft_id: clean_id,
+        filename: fname,
+        topic_title,
+        category,
+        duration_seconds: (dur * 100.0).round() / 100.0,
+        size_bytes: size_bytes as i64,
+        updated_at: Local::now().format("%Y-%m-%dT%H:%M:%S").to_string(),
+    })?;
+    Ok(json!({ "ok": true, "duration_seconds": dur, "size_bytes": size_bytes }))
+}
+
+#[tauri::command]
+fn rec_cancel(state: State<AppState>, draft_id: Option<String>) -> Result<(), String> {
+    state.recorder.cancel();
+    if let Some(did) = draft_id {
+        if !did.is_empty() {
+            let _ = state.db.delete_draft(&did);
+            let _ = fs::remove_dir_all(state.data_dir.join("drafts").join(did));
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn rec_finish(
+    state: State<AppState>,
+    topic_title: String,
+    category: String,
+    draft_id: Option<String>,
+) -> Result<Value, String> {
+    let sid = format!("{}_{:06x}", Local::now().format("%Y%m%d_%H%M%S"), rand_suffix());
+    let sdir = state.data_dir.join("sessions").join(&sid);
+    fs::create_dir_all(&sdir).map_err(|e| e.to_string())?;
+    let audio_name = "raw.wav".to_string();
+    let audio_path = sdir.join(&audio_name);
+
+    let dur = match state.recorder.finish_to_wav16k(&audio_path) {
+        Ok(d) => d,
+        Err(e) => {
+            let _ = fs::remove_dir_all(&sdir);
+            return Err(e);
+        }
+    };
+
+    if let Some(did) = draft_id {
+        if !did.is_empty() {
+            let _ = state.db.delete_draft(&did);
+            let _ = fs::remove_dir_all(state.data_dir.join("drafts").join(did));
+        }
+    }
+
+    let title = if topic_title.trim().is_empty() {
+        "自由表达".to_string()
+    } else {
+        topic_title.trim().to_string()
+    };
+
+    let rec = SessionRecord {
+        id: sid.clone(),
+        topic_title: title,
+        category: if category.trim().is_empty() { "表达".to_string() } else { category.trim().to_string() },
+        duration_seconds: dur,
+        created_at: Local::now().format("%Y-%m-%dT%H:%M:%S").to_string(),
+        audio_file: audio_name,
+        status: "queued".to_string(),
+        error: String::new(),
+        quotes: Vec::new(),
+        transcribed_at: None,
+        transcript_raw: String::new(),
+        transcript_edited: None,
+        segments_json: "[]".to_string(),
+        transcribe_elapsed: None,
+        self_rating: 0,
+    };
+    let target_min = load_settings_inner(&state.db).target_minutes;
+    state.db.insert_session(&rec)?;
+    spawn_transcription(state.data_dir.clone(), Arc::clone(&state.db), sid);
+    Ok(session_to_json(&rec, target_min, false))
 }
 
 #[tauri::command]
@@ -1435,6 +1621,7 @@ pub fn run() {
 
     let db = Arc::new(Database::open(&data_dir).expect("failed to open sqlite database"));
     let downloader = Arc::new(DownloadManager::new());
+    let recorder = Arc::new(NativeRecorder::new());
 
     let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
     let audio_port = rt.block_on(start_audio_server(data_dir.clone(), Arc::clone(&db)));
@@ -1451,6 +1638,7 @@ pub fn run() {
                 data_dir,
                 db,
                 downloader,
+                recorder,
                 audio_port,
             });
 
@@ -1530,7 +1718,15 @@ pub fn run() {
             complete_onboarding,
             set_theme_mode,
             check_system_permissions,
+            request_microphone_permission,
             open_permission_settings,
+            rec_start,
+            rec_pause,
+            rec_resume,
+            rec_status,
+            rec_backup_draft,
+            rec_cancel,
+            rec_finish,
             scan_asr_models,
             select_asr_model,
             download_asr_model,

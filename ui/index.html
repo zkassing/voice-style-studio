@@ -2816,47 +2816,29 @@ function drawIdleWave() {
   }
 }
 
-function startWave(stream) {
+function drawNativeWave(levels, paused, elapsed) {
   const c = document.getElementById('waveCanvas');
+  if (!c) return;
   const ctx = c.getContext('2d');
-  rec.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const src = rec.audioCtx.createMediaStreamSource(stream);
-  rec.analyser = rec.audioCtx.createAnalyser();
-  rec.analyser.fftSize = 256;
-  rec.analyser.smoothingTimeConstant = 0.78;
-  src.connect(rec.analyser);
-  const freq = new Uint8Array(rec.analyser.frequencyBinCount);
-  const time = new Uint8Array(rec.analyser.fftSize);
-  function frame() {
-    rec.raf = requestAnimationFrame(frame);
-    rec.analyser.getByteFrequencyData(freq);
-    rec.analyser.getByteTimeDomainData(time);
-    let sumSq = 0;
-    for (let i = 0; i < time.length; i++) { const v = (time[i] - 128) / 128; sumSq += v * v; }
-    const rms = Math.sqrt(sumSq / time.length);
-    ctx.clearRect(0, 0, c.width, c.height);
-    const count = 52; const gap = 5;
-    const bw = (c.width - gap * (count - 1)) / count;
-    const reached = rec.elapsed >= (app.settings.target_minutes || 10) * 60;
-    ctx.fillStyle = rec.paused ? 'rgba(142,142,147,0.45)' : (reached ? '#28cd41' : '#ff3b30');
-    const half = count / 2;
-    for (let i = 0; i < count; i++) {
-      const dist = Math.abs(i - half) / half;
-      const bin = Math.min(freq.length - 1, Math.floor(dist * freq.length * 0.55));
-      const energy = Math.min(1, (freq[bin] / 255) * 0.85 + rms * 1.4 * (1 - dist * 0.5));
-      const h = rec.paused ? 3 : Math.max(3, energy * (c.height - 6));
-      ctx.beginPath();
-      ctx.roundRect(i * (bw + gap), (c.height - h) / 2, bw, h, 2);
-      ctx.fill();
-    }
+  ctx.clearRect(0, 0, c.width, c.height);
+  const count = 52;
+  const gap = 5;
+  const bw = (c.width - gap * (count - 1)) / count;
+  const reached = elapsed >= (app.settings.target_minutes || 10) * 60;
+  ctx.fillStyle = paused ? 'rgba(142,142,147,0.45)' : (reached ? '#28cd41' : '#ff3b30');
+  const arr = Array.isArray(levels) && levels.length ? levels : [];
+  for (let i = 0; i < count; i++) {
+    const lv = arr[i] || 0;
+    const h = paused ? 3 : Math.max(3, Math.min(1, lv) * (c.height - 6));
+    ctx.beginPath();
+    ctx.roundRect(i * (bw + gap), (c.height - h) / 2, bw, h, 2);
+    ctx.fill();
   }
-  frame();
 }
 
 function stopWave() {
-  if (rec.raf) cancelAnimationFrame(rec.raf);
+  if (rec.raf) clearInterval(rec.raf);
   rec.raf = null;
-  if (rec.audioCtx) { rec.audioCtx.close().catch(() => {}); rec.audioCtx = null; }
   drawIdleWave();
 }
 
@@ -2868,17 +2850,16 @@ function blobToBase64(blob) {
     reader.readAsDataURL(blob);
   });
 }
-function pickMime() { for (const t of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']) { if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t; } return ''; }
-function extOf(mime) { if (mime.includes('mp4')) return 'm4a'; if (mime.includes('ogg')) return 'ogg'; return 'webm'; }
 
 async function startRec() {
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    rec.stream = stream; rec.chunks = []; rec.mime = pickMime();
-    rec.mr = rec.mime ? new MediaRecorder(stream, { mimeType: rec.mime }) : new MediaRecorder(stream);
-    rec.mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) rec.chunks.push(e.data); };
-    rec.mr.start(2000);
-    rec.recording = true; rec.paused = false; rec.elapsed = 0; rec.lastTick = Date.now(); rec.draftId = 'draft_' + Date.now();
+    const res = await invoke('rec_start');
+    rec.recording = true;
+    rec.paused = false;
+    rec.elapsed = 0;
+    rec.draftId = 'draft_' + Date.now();
+    app.micPerm = 'granted';
+    renderPermissionUI();
 
     document.getElementById('btnStartRec').style.display = 'none';
     document.getElementById('btnCancel').style.display = 'inline-flex';
@@ -2887,55 +2868,66 @@ async function startRec() {
     document.getElementById('pauseText').textContent = '暂停';
     document.getElementById('pauseIcon').innerHTML = ICONS.pause;
     document.getElementById('livePulse').classList.remove('paused');
-    syncDockVisibility(); startWave(stream); updateTimer();
+    syncDockVisibility();
+    updateTimer();
 
-    rec.tickTimer = setInterval(() => {
-      if (rec.recording && !rec.paused) { const now = Date.now(); rec.elapsed += (now - rec.lastTick) / 1000; rec.lastTick = now; updateTimer(); }
-    }, 250);
+    clearInterval(rec.raf);
+    rec.raf = setInterval(async () => {
+      if (!rec.recording) return;
+      try {
+        const st = await invoke('rec_status');
+        rec.elapsed = st.elapsed_seconds || rec.elapsed;
+        rec.paused = !!st.paused;
+        updateTimer();
+        drawNativeWave(st.levels, rec.paused, rec.elapsed);
+      } catch (_) {}
+    }, 65);
+
+    clearInterval(rec.backupTimer);
     rec.backupTimer = setInterval(backupDraft, 30000);
-    app.micPerm = 'granted';
-    renderPermissionUI();
-    document.getElementById('recHint').textContent = '录音中 · 每 30 秒自动防丢备份，说完点击「完成并转文字」';
+    const devLabel = res?.device_name ? ` (${res.device_name})` : '';
+    document.getElementById('recHint').textContent = `原生录音中${devLabel} · 每 30 秒自动防丢备份，说完点击「完成并转文字」`;
   } catch (e) {
-    app.micPerm = 'denied';
-    renderPermissionUI();
-    const goSys = await showConfirm({
-      title: '需要开启麦克风权限',
-      message: `无法访问麦克风。请前往：${app.sysPerm.mic_guide || '系统设置 → 隐私与安全性 → 麦克风'}，开启「口播练声室」后返回重试。`,
-      okText: '打开系统权限设置',
-      cancelText: '稍后处理',
-    });
-    if (goSys) openPermissionSettings('microphone');
+    const errStr = String(e || '');
+    await refreshPermissions(false);
+    if (errStr.includes('MACOS_MIC_DENIED') || app.micPerm === 'denied' || app.micPerm === 'restricted') {
+      const goSys = await showConfirm({
+        title: '需要在系统设置中开启麦克风权限',
+        message: `请前往：${app.sysPerm.mic_guide || '系统设置 → 隐私与安全性 → 麦克风'}，打开「口播练声室」开关后返回重试。`,
+        okText: '打开系统权限设置',
+        cancelText: '稍后处理',
+      });
+      if (goSys) openPermissionSettings('microphone');
+    } else {
+      toast('启动录音失败：' + errStr);
+    }
   }
 }
 
 async function backupDraft() {
-  if (!rec.recording || !rec.chunks.length) return;
+  if (!rec.recording || rec.elapsed < 1) return;
   try {
-    const blob = new Blob(rec.chunks, { type: rec.mime || 'audio/webm' });
-    const b64 = await blobToBase64(blob);
-    await invoke('save_draft', {
+    await invoke('rec_backup_draft', {
       draftId: rec.draftId,
       topicTitle: document.getElementById('topicTitleInput').value.trim() || '自由表达',
       category: app.currentKind || '表达',
-      durationSeconds: Math.round(rec.elapsed),
-      ext: extOf(rec.mime || 'audio/webm'),
-      audioBase64: b64,
     });
     document.getElementById('recHint').textContent = `已自动防丢备份 (${new Date().toTimeString().slice(0, 8)})`;
   } catch (_) {}
 }
 
-function togglePause() {
-  if (!rec.mr) return;
+async function togglePause() {
+  if (!rec.recording) return;
   if (!rec.paused) {
-    rec.mr.pause(); rec.paused = true;
+    await invoke('rec_pause');
+    rec.paused = true;
     document.getElementById('pauseText').textContent = '继续';
     document.getElementById('pauseIcon').innerHTML = ICONS.play;
     document.getElementById('livePulse').classList.add('paused');
     backupDraft();
   } else {
-    rec.mr.resume(); rec.paused = false; rec.lastTick = Date.now();
+    await invoke('rec_resume');
+    rec.paused = false;
     document.getElementById('pauseText').textContent = '暂停';
     document.getElementById('pauseIcon').innerHTML = ICONS.pause;
     document.getElementById('livePulse').classList.remove('paused');
@@ -2946,7 +2938,6 @@ function togglePause() {
 function resetRecUI() {
   clearInterval(rec.tickTimer); clearInterval(rec.backupTimer);
   rec.recording = false; rec.paused = false; stopWave();
-  if (rec.stream) { rec.stream.getTracks().forEach(t => t.stop()); rec.stream = null; }
   document.getElementById('btnStartRec').style.display = 'inline-flex';
   document.getElementById('btnCancel').style.display = 'none';
   document.getElementById('btnPause').style.display = 'none';
@@ -2957,10 +2948,10 @@ function resetRecUI() {
 async function cancelRec() {
   const ok = await showConfirm({ title: '放弃本次录音？', message: `当前已录制 ${fmt(rec.elapsed)}，放弃后将不会保存这段音频。`, okText: '放弃录音', cancelText: '继续录', destructive: true });
   if (!ok) return;
-  if (rec.mr && rec.mr.state !== 'inactive') rec.mr.stop();
-  const did = rec.draftId; resetRecUI(); rec.elapsed = 0; updateTimer();
+  const did = rec.draftId;
+  await invoke('rec_cancel', { draftId: did }).catch(() => {});
+  resetRecUI(); rec.elapsed = 0; updateTimer();
   document.getElementById('recHint').textContent = '已取消录音';
-  if (did) invoke('delete_draft', { draftId: did }).catch(() => {});
 }
 
 async function finishRec() {
@@ -2970,15 +2961,23 @@ async function finishRec() {
     const ok = await showConfirm({ title: '提前结束并转文字？', message: `当前已录 ${fmt(rec.elapsed)}，还没达到 ${app.settings.target_minutes} 分钟目标。确定现在结束并开始转写吗？`, okText: '结束并转文字', cancelText: '继续说' });
     if (!ok) return;
   }
-  const dur = Math.round(rec.elapsed); const did = rec.draftId;
-  document.getElementById('recHint').textContent = '正在保存音频并提交本机 Whisper 转写...';
-  rec.mr.onstop = async () => {
-    const blob = new Blob(rec.chunks, { type: rec.mime || 'audio/webm' });
-    const ext = extOf(rec.mime || 'audio/webm');
+  const did = rec.draftId;
+  document.getElementById('recHint').textContent = '正在写入 16kHz WAV 并启动纯 Rust Whisper 转写...';
+  try {
+    const meta = await invoke('rec_finish', {
+      topicTitle: document.getElementById('topicTitleInput').value.trim() || '自由表达',
+      category: app.currentKind || '表达',
+      draftId: did,
+    });
     resetRecUI(); rec.elapsed = 0; updateTimer();
-    await submitBlob(blob, ext, dur, did);
-  };
-  rec.mr.stop();
+    toast('已保存，本机纯 Rust Whisper 正在离线转写...');
+    app.activeSessionId = meta.id;
+    await loadDrafts();
+    switchTab('sessions');
+  } catch (e) {
+    resetRecUI(); rec.elapsed = 0; updateTimer();
+    toast('保存录音失败：' + e);
+  }
 }
 
 /* Pure-Browser 16kHz Mono PCM16 WAV Encoder (zero ffmpeg required by Rust whisper-rs) */
@@ -3442,33 +3441,42 @@ function renderScoreTrendChart(items, bestScore) {
   `;
 }
 
-/* ==================== PERMISSIONS REMINDER ==================== */
-async function detectMicPermission() {
+/* ==================== PERMISSIONS REMINDER (NATIVE OS TCC) ==================== */
+async function refreshPermissions(showToast = false) {
   try {
-    if (navigator.permissions && navigator.permissions.query) {
-      const res = await navigator.permissions.query({ name: 'microphone' });
-      if (res && ['granted', 'denied', 'prompt'].includes(res.state)) {
-        app.micPerm = res.state;
-        res.onchange = () => {
-          app.micPerm = res.state;
-          renderPermissionUI();
-        };
-        return app.micPerm;
-      }
+    const perm = await invoke('check_system_permissions');
+    app.sysPerm = perm;
+    if (perm && perm.mic_status) {
+      app.micPerm = perm.mic_status;
     }
   } catch (_) {}
+  renderPermissionUI();
+  if (showToast) {
+    toast(app.micPerm === 'granted' ? '权限检测正常：麦克风与本地目录均已就绪' : '权限状态已刷新');
+  }
+}
+
+async function requestMicPermission() {
   try {
-    if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
-      const devs = await navigator.mediaDevices.enumerateDevices();
-      const hasLabeledMic = devs.some(d => d.kind === 'audioinput' && d.label && d.label.trim().length > 0);
-      if (hasLabeledMic) {
-        app.micPerm = 'granted';
-        return 'granted';
-      }
+    const perm = await invoke('request_microphone_permission');
+    app.sysPerm = perm;
+    app.micPerm = perm?.mic_status || 'prompt';
+    renderPermissionUI();
+    if (app.micPerm === 'granted') {
+      app.permBannerDismissed = false;
+      toast('麦克风权限已授权，已自动注册到系统隐私列表');
+    } else {
+      const openSys = await showConfirm({
+        title: '请在系统设置中开启麦克风权限',
+        message: `应用已向系统注册麦克风权限。请前往：${app.sysPerm.mic_guide || '系统设置 → 隐私与安全性 → 麦克风'}，开启「口播练声室」开关。`,
+        okText: '打开系统设置',
+        cancelText: '稍后',
+      });
+      if (openSys) openPermissionSettings('microphone');
     }
-  } catch (_) {}
-  if (app.micPerm === 'unknown') app.micPerm = 'prompt';
-  return app.micPerm;
+  } catch (e) {
+    toast('请求麦克风权限失败：' + e);
+  }
 }
 
 function renderPermissionUI() {
@@ -3534,38 +3542,6 @@ function renderPermissionUI() {
       </div>
     </div>
   `;
-}
-
-async function refreshPermissions(showToast = false) {
-  try {
-    app.sysPerm = await invoke('check_system_permissions');
-  } catch (_) {}
-  await detectMicPermission();
-  renderPermissionUI();
-  if (showToast) {
-    toast(app.micPerm === 'granted' ? '权限检测正常：麦克风与本地目录均已就绪' : '权限状态已刷新');
-  }
-}
-
-async function requestMicPermission() {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    stream.getTracks().forEach(t => t.stop());
-    app.micPerm = 'granted';
-    app.permBannerDismissed = false;
-    renderPermissionUI();
-    toast('麦克风权限已授权，可以随时开始录音');
-  } catch (_) {
-    app.micPerm = 'denied';
-    renderPermissionUI();
-    const openSys = await showConfirm({
-      title: '系统阻止了麦克风访问',
-      message: `请在系统设置中允许「口播练声室」使用麦克风：${app.sysPerm.mic_guide || '隐私与安全性 → 麦克风'}`,
-      okText: '打开系统设置',
-      cancelText: '稍后',
-    });
-    if (openSys) openPermissionSettings('microphone');
-  }
 }
 
 async function openPermissionSettings(target = 'microphone') {
