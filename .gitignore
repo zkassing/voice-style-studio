@@ -1,0 +1,15 @@
+# Dependencies & build artifacts
+node_modules/
+src-tauri/target/
+dist/
+
+# macOS system files
+.DS_Store
+*.swp
+*.tmp
+
+# Local user data & secrets (never commit recordings or API keys)
+data/
+*.env
+.env*
+desktop_settings.json
