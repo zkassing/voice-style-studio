@@ -90,7 +90,7 @@ impl NativeRecorder {
             while let Ok(cmd) = rx.recv() {
                 match cmd {
                     RecCmd::Start(reply) => {
-                        active_stream = None;
+                        drop(active_stream.take());
                         match start_cpal_stream(Arc::clone(&shared_thread)) {
                             Ok((stream, dev_name, sr)) => {
                                 active_stream = Some(stream);
@@ -103,13 +103,14 @@ impl NativeRecorder {
                         }
                     }
                     RecCmd::Stop(reply) => {
-                        active_stream = None;
+                        drop(active_stream.take());
                         shared_thread.recording.store(false, Ordering::SeqCst);
                         shared_thread.paused.store(false, Ordering::SeqCst);
                         let _ = reply.send(());
                     }
                 }
             }
+            drop(active_stream);
         });
 
         Self {
@@ -120,6 +121,15 @@ impl NativeRecorder {
 
     pub fn has_input_device() -> bool {
         cpal::default_host().default_input_device().is_some()
+    }
+
+    /// 尝试打开并立即释放默认麦克风输入流（用于 Windows 真实探测 WASAPI 权限并向系统隐私列表登记）
+    #[cfg(not(target_os = "macos"))]
+    pub fn probe_input_stream() -> Result<(), String> {
+        let dummy = Arc::new(SharedRecState::new());
+        let (stream, _, _) = start_cpal_stream(dummy)?;
+        drop(stream);
+        Ok(())
     }
 
     pub fn start(&self) -> Result<Value, String> {

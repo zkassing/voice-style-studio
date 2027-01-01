@@ -111,6 +111,45 @@ extern "C" {
     fn vss_mic_request_access() -> i32;
 }
 
+#[cfg(target_os = "windows")]
+fn read_win_reg_sz(key_path: &str, value_name: &str) -> Option<String> {
+    let out = make_cmd("reg")
+        .args(["query", key_path, "/v", value_name])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    for line in text.lines() {
+        if line.contains("REG_SZ") {
+            if let Some(idx) = line.find("REG_SZ") {
+                return Some(line[idx + 6..].trim().to_string());
+            }
+        }
+    }
+    None
+}
+
+#[cfg(target_os = "windows")]
+fn windows_mic_privacy_allowed() -> bool {
+    let global_val = read_win_reg_sz(
+        r"HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone",
+        "Value",
+    );
+    if global_val.as_deref().map(|s| s.eq_ignore_ascii_case("Deny")).unwrap_or(false) {
+        return false;
+    }
+    let desktop_val = read_win_reg_sz(
+        r"HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged",
+        "Value",
+    );
+    if desktop_val.as_deref().map(|s| s.eq_ignore_ascii_case("Deny")).unwrap_or(false) {
+        return false;
+    }
+    true
+}
+
 fn native_mic_status() -> &'static str {
     #[cfg(target_os = "macos")]
     {
@@ -121,7 +160,18 @@ fn native_mic_status() -> &'static str {
             _ => "prompt",
         }
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "windows")]
+    {
+        if !windows_mic_privacy_allowed() {
+            return "denied";
+        }
+        if NativeRecorder::has_input_device() {
+            "granted"
+        } else {
+            "denied"
+        }
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
         if NativeRecorder::has_input_device() {
             "granted"
@@ -659,8 +709,16 @@ async fn request_microphone_permission(state: State<'_, AppState>) -> Result<Val
 
     #[cfg(not(target_os = "macos"))]
     {
+        let probe_ok = tokio::task::spawn_blocking(NativeRecorder::probe_input_stream)
+            .await
+            .map(|r| r.is_ok())
+            .unwrap_or(false);
         let settings = load_settings_inner(&state.db);
-        Ok(check_system_permissions_inner(&state.data_dir, &settings))
+        let mut perm = check_system_permissions_inner(&state.data_dir, &settings);
+        if !probe_ok {
+            perm["mic_status"] = json!("denied");
+        }
+        Ok(perm)
     }
 }
 
