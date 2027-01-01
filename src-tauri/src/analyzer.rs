@@ -155,15 +155,244 @@ fn compute_maturity(qualified_sessions: usize, total_minutes: f64, total_chars: 
     })
 }
 
+/// 为单条已转写录音自动生成五维口播表达评分（0-100 分，纯 Rust 离线计算）
+pub fn score_session(rec: &SessionRecord, target_minutes: u32) -> Value {
+    let text = rec.effective_transcript().trim();
+    let char_count = count_zh_chars(text);
+    if text.is_empty() || char_count < 15 {
+        return json!({
+            "available": false,
+            "total": 0,
+            "grade": "-",
+            "grade_label": "待转写评分",
+            "cpm": 0,
+            "avg_clause_len": 0.0,
+            "question_ratio": 0.0,
+            "dimensions": [],
+            "tips": [],
+        });
+    }
+
+    let target_sec = (target_minutes.max(1) as f64) * 60.0;
+    let dur_sec = rec.duration_seconds.max(1.0);
+    let dur_min = dur_sec / 60.0;
+
+    // 1. 时长完成度 (20%)
+    let dur_ratio = (dur_sec / target_sec).min(1.0);
+    let duration_score = (30.0 + dur_ratio * 70.0).round().clamp(0.0, 100.0) as u32;
+    let duration_detail = if dur_sec >= target_sec {
+        format!("已达标 {} 分钟目标", target_minutes)
+    } else {
+        format!("完成度 {:.0}%（目标 {} 分钟）", dur_ratio * 100.0, target_minutes)
+    };
+
+    // 2. 语速流畅度 (22%): 中文口播黄金区 175-255 字/分
+    let cpm = ((char_count as f64) / dur_min.max(0.15)).round() as u64;
+    let fluency_score = if (175..=255).contains(&cpm) {
+        96u32
+    } else if cpm < 175 {
+        let diff = (175 - cpm) as f64;
+        (96.0 - diff * 0.45).round().clamp(45.0, 95.0) as u32
+    } else {
+        let diff = (cpm - 255) as f64;
+        (96.0 - diff * 0.35).round().clamp(58.0, 95.0) as u32
+    };
+    let fluency_detail = if (175..=255).contains(&cpm) {
+        format!("{cpm} 字/分 · 黄金聊天语速")
+    } else if cpm < 175 {
+        format!("{cpm} 字/分 · 略偏沉稳/停顿多")
+    } else {
+        format!("{cpm} 字/分 · 节奏偏快高密度")
+    };
+
+    // 3. 气口节奏感 (20%): 平均短句 9-18 字最自然
+    let clauses = split_by_delims(text, &['，', ',', '。', '！', '？', '!', '?', '；', ';', '、', '\n']);
+    let sentences = split_by_delims(text, &['。', '！', '？', '!', '?', '；', ';', '\n']);
+    let clause_lens: Vec<usize> = clauses.iter().map(|c| count_zh_chars(c)).collect();
+    let avg_clause_len = if clause_lens.is_empty() {
+        0.0
+    } else {
+        ((clause_lens.iter().sum::<usize>() as f64 / clause_lens.len() as f64) * 10.0).round() / 10.0
+    };
+    let short_ratio = if clause_lens.is_empty() {
+        0.0
+    } else {
+        clause_lens.iter().filter(|&&l| l <= 12).count() as f64 / clause_lens.len() as f64
+    };
+    let mut rhythm_f: f64 = if (9.0..=18.0).contains(&avg_clause_len) {
+        92.0
+    } else if avg_clause_len < 9.0 {
+        (90.0 - (9.0 - avg_clause_len) * 3.5).max(62.0)
+    } else {
+        (90.0 - (avg_clause_len - 18.0) * 2.8).max(52.0)
+    };
+    if (0.35..=0.78).contains(&short_ratio) {
+        rhythm_f += 6.0;
+    }
+    let rhythm_score = rhythm_f.round().clamp(45.0, 100.0) as u32;
+    let rhythm_detail = format!("平均每气口 {avg_clause_len} 字");
+
+    // 4. 对话与网感 (18%): 问句互动 + 我/你视角 + 口语衔接词
+    let q_cnt = text.matches('？').count() + text.matches('?').count();
+    let question_ratio = ((q_cnt as f64 / sentences.len().max(1) as f64) * 1000.0).round() / 10.0;
+    let per_k = (char_count as f64 / 1000.0).max(0.25);
+    let direct_pronouns = text.matches('我').count() + text.matches('你').count() + text.matches("咱们").count();
+    let pronoun_rate = direct_pronouns as f64 / per_k;
+    let conn_hits: usize = FILLER_AND_CONNECTORS.iter().map(|&w| text.matches(w).count()).sum();
+    let conn_rate = conn_hits as f64 / per_k;
+
+    let mut engage_f: f64 = 58.0;
+    engage_f += (question_ratio.min(20.0) / 20.0) * 16.0;
+    engage_f += (pronoun_rate.min(35.0) / 35.0) * 14.0;
+    engage_f += if (8.0..=45.0).contains(&conn_rate) { 12.0 } else { 6.0 };
+    let cliche_hits: usize = AI_CLICHES.iter().map(|&w| text.matches(w).count()).sum();
+    engage_f -= (cliche_hits as f64) * 6.0;
+    let engagement_score = engage_f.round().clamp(40.0, 100.0) as u32;
+    let engagement_detail = format!("问句占比 {question_ratio}% · 口语衔接自然");
+
+    // 5. 观点密度与金句 (20%): 逻辑推进词 + 词汇多样性 + 标星金句加分
+    let structure_words = ["举个例子", "比如", "但是", "不过", "所以", "因为", "其实", "关键是", "核心是", "问题是", "说白了", "首先", "第二", "最后"];
+    let struct_hits: usize = structure_words.iter().map(|&w| text.matches(w).count()).sum();
+    let struct_rate = struct_hits as f64 / per_k;
+
+    let mut uniq_chars = std::collections::HashSet::new();
+    for c in text.chars() {
+        if is_zh(c) {
+            uniq_chars.insert(c);
+        }
+    }
+    let richness = (uniq_chars.len() as f64) / (char_count as f64).sqrt().max(1.0);
+    let quote_bonus = (rec.quotes.len().min(4) as f64) * 3.5;
+
+    let mut substance_f: f64 = 56.0;
+    substance_f += (struct_rate.min(18.0) / 18.0) * 18.0;
+    substance_f += ((richness / 14.0).min(1.0)) * 16.0;
+    substance_f += quote_bonus;
+    let substance_score = substance_f.round().clamp(45.0, 100.0) as u32;
+    let substance_detail = if !rec.quotes.is_empty() {
+        format!("含 {} 条标星金句 · 逻辑推进清晰", rec.quotes.len())
+    } else {
+        format!("有效信息 {char_count} 字 · 可标星沉淀金句")
+    };
+
+    let total = (
+        duration_score as f64 * 0.20
+        + fluency_score as f64 * 0.22
+        + rhythm_score as f64 * 0.20
+        + engagement_score as f64 * 0.18
+        + substance_score as f64 * 0.20
+    )
+    .round()
+    .clamp(0.0, 100.0) as u32;
+
+    let (grade, grade_label) = if total >= 90 {
+        ("S", "极具个人魅力")
+    } else if total >= 80 {
+        ("A", "表达扎实流畅")
+    } else if total >= 68 {
+        ("B", "稳步成长中")
+    } else {
+        ("C", "建议继续打磨")
+    };
+
+    let mut tips: Vec<String> = Vec::new();
+    if dur_sec < target_sec * 0.85 {
+        tips.push(format!("本次录制时长距 {} 分钟目标还有差距，多讲出 1-2 个真实小故事更能暴露自然语感。", target_minutes));
+    }
+    if cpm < 165 {
+        tips.push(format!("当前语速偏慢（{cpm} 字/分），开场前 30 秒可以更果断地抛出核心观点。"));
+    } else if cpm > 275 {
+        tips.push(format!("当前语速较快（{cpm} 字/分），在关键金句前后刻意停顿半秒会更有力量。"));
+    }
+    if avg_clause_len > 20.0 {
+        tips.push(format!("平均单气口 {avg_clause_len} 字偏长，试着把长解释拆成两三个短句，呼吸感会更好。"));
+    }
+    if question_ratio < 6.0 {
+        tips.push("可以适度加入 2-3 个反问或「你想想是不是这样」，能立刻拉近和观众的对话感。".to_string());
+    }
+    if rec.quotes.is_empty() {
+        tips.push("听一遍分段逐字稿，给最像你平时说话的 2-3 句点亮「像我」，写稿会更贴合你。".to_string());
+    }
+    if tips.is_empty() {
+        tips.push("整体节奏、流畅度与个人表达感非常稳，保持这个状态继续覆盖新话题！".to_string());
+    }
+    tips.truncate(2);
+
+    json!({
+        "available": true,
+        "total": total,
+        "grade": grade,
+        "grade_label": grade_label,
+        "cpm": cpm,
+        "avg_clause_len": avg_clause_len,
+        "question_ratio": question_ratio,
+        "quote_count": rec.quotes.len(),
+        "dimensions": [
+            { "key": "duration", "label": "时长完成度", "score": duration_score, "detail": duration_detail },
+            { "key": "fluency", "label": "语速流畅度", "score": fluency_score, "detail": fluency_detail },
+            { "key": "rhythm", "label": "气口节奏感", "score": rhythm_score, "detail": rhythm_detail },
+            { "key": "engagement", "label": "对话与网感", "score": engagement_score, "detail": engagement_detail },
+            { "key": "substance", "label": "观点与金句", "score": substance_score, "detail": substance_detail },
+        ],
+        "tips": tips,
+    })
+}
+
 pub fn analyze_and_render(
     sessions: &[SessionRecord],
     custom_notes: &str,
     ai_profile: &str,
+    target_minutes: u32,
 ) -> (Value, String) {
     let transcribed: Vec<&SessionRecord> = sessions
         .iter()
         .filter(|s| !s.effective_transcript().trim().is_empty())
         .collect();
+
+    // 计算每条已转写录音的评分趋势（按时间从旧到新排列，便于绘制成长曲线）
+    let mut trend_items: Vec<Value> = Vec::new();
+    let mut score_sum: u64 = 0;
+    let mut score_cnt: u64 = 0;
+    let mut best_score: u64 = 0;
+    let mut self_sum: i64 = 0;
+    let mut self_cnt: i64 = 0;
+    for s in transcribed.iter().rev() {
+        let sc = score_session(s, target_minutes);
+        if sc["available"].as_bool().unwrap_or(false) {
+            let t = sc["total"].as_u64().unwrap_or(0);
+            score_sum += t;
+            score_cnt += 1;
+            if t > best_score {
+                best_score = t;
+            }
+            if s.self_rating > 0 {
+                self_sum += s.self_rating as i64;
+                self_cnt += 1;
+            }
+            let label = s.created_at.get(5..10).unwrap_or(&s.created_at).to_string();
+            trend_items.push(json!({
+                "id": s.id,
+                "label": label,
+                "topic": s.topic_title,
+                "score": t,
+                "grade": sc["grade"],
+                "self_rating": s.self_rating,
+            }));
+        }
+    }
+    if trend_items.len() > 14 {
+        trend_items = trend_items.split_off(trend_items.len() - 14);
+    }
+    let avg_score = if score_cnt > 0 {
+        ((score_sum as f64 / score_cnt as f64) * 10.0).round() / 10.0
+    } else {
+        0.0
+    };
+    let avg_self_rating = if self_cnt > 0 {
+        ((self_sum as f64 / self_cnt as f64) * 10.0).round() / 10.0
+    } else {
+        0.0
+    };
 
     let total_sessions = sessions.len();
     let transcribed_count = transcribed.len();
@@ -194,8 +423,12 @@ pub fn analyze_and_render(
                 "avg_clause_len": 0.0,
                 "short_clause_ratio": 0.0,
                 "question_ratio": 0.0,
+                "avg_score": 0.0,
+                "best_score": 0,
+                "avg_self_rating": 0.0,
                 "maturity": compute_maturity(qualified_count, total_minutes, 0),
             },
+            "score_trend": [],
             "top_connectors": [],
             "top_openings": [],
             "calibrations": [],
@@ -370,8 +603,12 @@ pub fn analyze_and_render(
                 "avg_clause_len": avg_clause_len,
                 "short_clause_ratio": short_ratio,
                 "question_ratio": question_ratio,
+                "avg_score": avg_score,
+                "best_score": best_score,
+                "avg_self_rating": avg_self_rating,
                 "maturity": compute_maturity(qualified_count, total_minutes, total_chars),
             },
+            "score_trend": trend_items,
             "top_connectors": conn_stats.iter().take(18).map(|(w, c, r)| json!({"word": w, "count": c, "per_1k": r})).collect::<Vec<_>>(),
             "top_openings": top_openings.iter().map(|(w, c)| json!({"word": w, "count": c, "ratio": ((*c as f64 / total_cl as f64) * 1000.0).round() / 10.0})).collect::<Vec<_>>(),
             "calibrations": calibrations.iter().take(10).map(|(w, c)| json!({"word": w, "count": c})).collect::<Vec<_>>(),
@@ -421,6 +658,7 @@ fn render_markdown(analysis: &Value, custom_notes: &str, ai_profile: &str) -> St
             s["avg_clause_len"], cd["short_le8"], cd["mid_9_16"], cd["long_gt16"]
         ),
         format!("- **提问/反问密度**：{}%", s["question_ratio"]),
+        format!("- **平均口播评分**：{} 分（最高 {} 分）", s["avg_score"], s["best_score"]),
     ];
 
     if let Some(arr) = analysis["pronouns"].as_array() {

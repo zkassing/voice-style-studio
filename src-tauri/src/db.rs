@@ -31,6 +31,8 @@ pub struct SessionRecord {
     pub transcript_edited: Option<String>,
     pub segments_json: String,
     pub transcribe_elapsed: Option<f64>,
+    #[serde(default)]
+    pub self_rating: i32,
 }
 
 impl SessionRecord {
@@ -87,7 +89,8 @@ impl Database {
                  transcript_raw TEXT NOT NULL DEFAULT '',
                  transcript_edited TEXT,
                  segments_json TEXT NOT NULL DEFAULT '[]',
-                 transcribe_elapsed REAL
+                 transcribe_elapsed REAL,
+                 self_rating INTEGER NOT NULL DEFAULT 0
              );
 
              CREATE INDEX IF NOT EXISTS idx_sessions_created ON sessions(created_at DESC);
@@ -110,6 +113,12 @@ impl Database {
              );",
         )
         .map_err(|e| format!("初始化数据库表结构失败: {e}"))?;
+
+        // 兼容旧数据库：安全补齐 self_rating 列
+        let _ = conn.execute(
+            "ALTER TABLE sessions ADD COLUMN self_rating INTEGER NOT NULL DEFAULT 0",
+            [],
+        );
 
         let db = Self {
             conn: Mutex::new(conn),
@@ -182,6 +191,7 @@ impl Database {
                     transcript_edited: tr["edited_text"].as_str().map(|s| s.to_string()),
                     segments_json: serde_json::to_string(&tr["segments"]).unwrap_or_else(|_| "[]".to_string()),
                     transcribe_elapsed: tr["elapsed_seconds"].as_f64(),
+                    self_rating: 0,
                 };
                 let _ = self.insert_session(&rec);
             }
@@ -252,8 +262,8 @@ impl Database {
             "INSERT OR REPLACE INTO sessions (
                 id, topic_title, category, duration_seconds, created_at,
                 audio_file, status, error, quotes_json, transcribed_at,
-                transcript_raw, transcript_edited, segments_json, transcribe_elapsed
-             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+                transcript_raw, transcript_edited, segments_json, transcribe_elapsed, self_rating
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
             params![
                 rec.id,
                 rec.topic_title,
@@ -269,6 +279,7 @@ impl Database {
                 rec.transcript_edited,
                 rec.segments_json,
                 rec.transcribe_elapsed,
+                rec.self_rating,
             ],
         )
         .map_err(|e| format!("写入录音记录失败: {e}"))?;
@@ -319,6 +330,7 @@ impl Database {
         topic_title: Option<String>,
         quotes: Option<Vec<QuoteItem>>,
         edited_text: Option<String>,
+        self_rating: Option<i32>,
     ) -> Result<(), String> {
         let conn = self.conn.lock();
         if let Some(t) = topic_title {
@@ -342,6 +354,14 @@ impl Database {
             conn.execute(
                 "UPDATE sessions SET transcript_edited = ?2 WHERE id = ?1",
                 params![id, txt],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        if let Some(rating) = self_rating {
+            let clamped = rating.clamp(0, 5);
+            conn.execute(
+                "UPDATE sessions SET self_rating = ?2 WHERE id = ?1",
+                params![id, clamped],
             )
             .map_err(|e| e.to_string())?;
         }
@@ -373,6 +393,7 @@ impl Database {
             transcript_edited: row.get(11)?,
             segments_json: row.get(12)?,
             transcribe_elapsed: row.get(13)?,
+            self_rating: row.get(14).unwrap_or(0),
         })
     }
 
@@ -381,7 +402,7 @@ impl Database {
         conn.query_row(
             "SELECT id, topic_title, category, duration_seconds, created_at,
                     audio_file, status, error, quotes_json, transcribed_at,
-                    transcript_raw, transcript_edited, segments_json, transcribe_elapsed
+                    transcript_raw, transcript_edited, segments_json, transcribe_elapsed, self_rating
              FROM sessions WHERE id = ?1",
             params![id],
             Self::row_to_session,
@@ -396,7 +417,7 @@ impl Database {
             .prepare(
                 "SELECT id, topic_title, category, duration_seconds, created_at,
                         audio_file, status, error, quotes_json, transcribed_at,
-                        transcript_raw, transcript_edited, segments_json, transcribe_elapsed
+                        transcript_raw, transcript_edited, segments_json, transcribe_elapsed, self_rating
                  FROM sessions ORDER BY created_at DESC",
             )
             .map_err(|e| e.to_string())?;

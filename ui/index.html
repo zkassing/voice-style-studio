@@ -572,6 +572,178 @@
       background: var(--group-subtle);
     }
 
+    /* Permission Reminder Banner & Cards */
+    .perm-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--sys-orange-tint);
+      border: 0.5px solid color-mix(in srgb, var(--sys-orange) 38%, transparent);
+      color: var(--label);
+      font-size: 12px;
+    }
+    .perm-banner.danger {
+      background: var(--sys-red-tint);
+      border-color: color-mix(in srgb, var(--sys-red) 38%, transparent);
+    }
+    .perm-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .perm-banner-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(255, 149, 0, 0.22);
+      color: var(--sys-orange-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .perm-banner.danger .perm-banner-icon {
+      background: rgba(255, 59, 48, 0.20);
+      color: var(--sys-red);
+    }
+    .perm-list { display: flex; flex-direction: column; gap: 9px; }
+    .perm-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--group-bg);
+      border: 0.5px solid var(--hairline);
+    }
+    .perm-item-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+    .perm-item-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent-tint);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Speaking Expression Scoring Card & Trend Chart */
+    .score-card {
+      background: var(--group-subtle);
+      border: 0.5px solid var(--hairline-soft);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .score-main {
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .score-ring-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 5px;
+    }
+    .score-ring-svg { width: 78px; height: 78px; display: block; }
+    .score-ring-wrap { position: relative; width: 78px; height: 78px; }
+    .score-ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .score-ring-num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+    .score-ring-grade { font-size: 10px; font-weight: 700; color: var(--label-2); margin-top: 2px; }
+    .score-grade-sub { font-size: 11px; color: var(--label-2); font-weight: 500; }
+
+    .score-dims { display: flex; flex-direction: column; gap: 6px; }
+    .score-dim-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 28px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .score-dim-name { color: var(--label-2); white-space: nowrap; }
+    .score-bar-track {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--seg-track);
+      overflow: hidden;
+    }
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .score-bar-fill.high { background: var(--sys-green); }
+    .score-bar-fill.mid { background: var(--accent); }
+    .score-bar-fill.low { background: var(--sys-orange); }
+    .score-dim-val { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; color: var(--label); }
+
+    .score-tips {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 8px;
+      border-top: 0.5px solid var(--hairline-soft);
+      font-size: 11.5px;
+      color: var(--label-2);
+      line-height: 1.5;
+    }
+    .self-rate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 0.5px solid var(--hairline-soft);
+    }
+    .star-rate-group { display: inline-flex; align-items: center; gap: 2px; }
+    .star-rate-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--label-3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, color 0.12s ease, background 0.12s ease;
+    }
+    .star-rate-btn:hover { background: var(--row-hover); transform: scale(1.12); color: var(--sys-orange); }
+    .star-rate-btn.on { color: var(--sys-orange); }
+
+    .trend-chart-wrap { width: 100%; overflow: hidden; }
+    .trend-chart-svg { width: 100%; height: 146px; display: block; }
+    .trend-empty { font-size: 12px; color: var(--label-3); padding: 18px 0; text-align: center; }
+
+    @media (max-width: 760px) {
+      .score-main { grid-template-columns: 1fr; }
+    }
+
     /* Left Full-Height Translucent Sidebar (1:1 macOS System Settings) */
     .sys-sidebar {
       position: fixed;
@@ -1587,6 +1759,7 @@
           <span class="ob-dot active"></span>
           <span class="ob-dot"></span>
           <span class="ob-dot"></span>
+          <span class="ob-dot"></span>
         </div>
       </div>
 
@@ -1683,8 +1856,55 @@
           </div>
         </div>
 
-        <!-- Step 2: Local ASR Model -->
+        <!-- Step 2: Permissions Reminder -->
         <div class="ob-step" id="obStep2">
+          <div class="ob-head">
+            <h2 class="ob-title">检查系统权限</h2>
+            <div class="ob-sub">录音与本地风格档案同步需要麦克风和目录读写权限，所有数据仅保存在本机。</div>
+          </div>
+
+          <div class="perm-list">
+            <div class="perm-item">
+              <div class="perm-item-left">
+                <span class="perm-item-ico">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+                </span>
+                <div class="row-info">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="row-title">麦克风录音权限</span>
+                    <span class="tag-pill neutral" id="obMicPermTag">检测中</span>
+                  </div>
+                  <span class="row-sub" id="obMicPermGuide">用于录制 10 分钟口播训练音频</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="sys-btn sys-btn-accent sys-btn-sm" id="obMicReqBtn" onclick="requestMicPermission()">立即授权</button>
+                <button class="sys-btn sys-btn-sm" onclick="openPermissionSettings('microphone')">系统设置</button>
+              </div>
+            </div>
+
+            <div class="perm-item">
+              <div class="perm-item-left">
+                <span class="perm-item-ico" style="background:var(--sys-green-tint);color:var(--sys-green-text);">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                </span>
+                <div class="row-info">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="row-title">本地存储与文案规则写入</span>
+                    <span class="tag-pill neutral" id="obFilesPermTag">检测中</span>
+                  </div>
+                  <span class="row-sub" id="obFilesPermGuide">用于保存 SQLite 数据库及同步个人口播风格档案</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="sys-btn sys-btn-sm" onclick="openPermissionSettings('files')">系统设置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Local ASR Model -->
+        <div class="ob-step" id="obStep3">
           <div class="ob-head">
             <h2 class="ob-title">准备本地离线语音模型</h2>
             <div class="ob-sub">纯 Rust 原生 Whisper 引擎，音频全程本机离线转写；已自动检索你电脑上的本地模型。</div>
@@ -1846,6 +2066,7 @@
     <main class="detail-scroll">
       <!-- VIEW 1: TRAIN -->
       <section id="view-train" class="view active">
+        <div id="permReminderArea"></div>
         <div id="draftArea"></div>
 
         <!-- Mode Selector Row (System Settings Grouped Style) -->
@@ -1923,6 +2144,15 @@
       <!-- VIEW 3: STYLE -->
       <section id="view-style" class="view wide">
         <div class="kpi-grid" id="kpiRow"></div>
+
+        <div class="group-header">口播评分成长曲线</div>
+        <div class="sys-group" style="padding:14px 16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:12px;color:var(--label-2);" id="trendSubtitle">最近已转写录音的五维综合得分走势</span>
+            <span class="tag-pill neutral" id="trendBestBadge">最高 - 分</span>
+          </div>
+          <div class="trend-chart-wrap" id="scoreTrendChart"></div>
+        </div>
 
         <div class="group-header">写稿语感规律</div>
         <div class="sys-group" style="padding:14px 16px;">
@@ -2052,6 +2282,37 @@
               <button type="button" data-theme-choice="system" onclick="applyThemeChoice('system')">跟随系统</button>
               <button type="button" data-theme-choice="light" onclick="applyThemeChoice('light')">浅色</button>
               <button type="button" data-theme-choice="dark" onclick="applyThemeChoice('dark')">深色</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-header">系统权限与状态提醒</div>
+        <div class="sys-group">
+          <div class="sys-row">
+            <div class="row-info">
+              <div style="display:flex;align-items:center;gap:7px;">
+                <span class="row-title">麦克风录音权限</span>
+                <span class="tag-pill neutral" id="genMicPermTag">检测中</span>
+              </div>
+              <span class="row-sub" id="genMicPermGuide">用于在「练声」页录制个人口播表达</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="sys-btn sys-btn-accent sys-btn-sm" id="genMicReqBtn" onclick="requestMicPermission()">授权麦克风</button>
+              <button class="sys-btn sys-btn-sm" onclick="openPermissionSettings('microphone')">打开系统设置</button>
+            </div>
+          </div>
+
+          <div class="sys-row">
+            <div class="row-info">
+              <div style="display:flex;align-items:center;gap:7px;">
+                <span class="row-title">本地数据与文案规则目录权限</span>
+                <span class="tag-pill neutral" id="genFilesPermTag">检测中</span>
+              </div>
+              <span class="row-sub" id="genFilesPermGuide">自动检测 SQLite 数据库与风格档案写入权限</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="sys-btn sys-btn-sm" onclick="refreshPermissions(true)">重新检测</button>
+              <button class="sys-btn sys-btn-sm" onclick="openPermissionSettings('files')">打开系统设置</button>
             </div>
           </div>
         </div>
@@ -2287,7 +2548,10 @@ async function syncSystemAppearance() {
   } catch (_) {}
 }
 
-window.addEventListener('focus', syncSystemAppearance);
+window.addEventListener('focus', () => {
+  syncSystemAppearance();
+  refreshPermissions(false);
+});
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   syncSystemAppearance();
   if (!rec.recording) drawIdleWave();
@@ -2342,6 +2606,9 @@ const app = {
   customAvatar: '',
   asr: { has_local_model: false, selected_model_path: '', models_dir: '', models: [] },
   asrDlPoll: null,
+  micPerm: 'unknown', // 'granted' | 'prompt' | 'denied' | 'unknown'
+  sysPerm: { data_dir_writable: true, export_dir_writable: true, mic_guide: '', files_guide: '' },
+  permBannerDismissed: false,
   obStep: 0,
   onboardingOpen: false,
   audioPort: 0,
@@ -2354,7 +2621,7 @@ const app = {
   trMode: 'segments',
   pollTimer: null,
   playbackRate: 1,
-  version: '1.2.0',
+  version: '1.3.0',
   latestUpdate: null,
 };
 
@@ -2626,8 +2893,20 @@ async function startRec() {
       if (rec.recording && !rec.paused) { const now = Date.now(); rec.elapsed += (now - rec.lastTick) / 1000; rec.lastTick = now; updateTimer(); }
     }, 250);
     rec.backupTimer = setInterval(backupDraft, 30000);
+    app.micPerm = 'granted';
+    renderPermissionUI();
     document.getElementById('recHint').textContent = '录音中 · 每 30 秒自动防丢备份，说完点击「完成并转文字」';
-  } catch (e) { toast('无法访问麦克风，请在系统设置 → 隐私与安全性中允许麦克风权限'); }
+  } catch (e) {
+    app.micPerm = 'denied';
+    renderPermissionUI();
+    const goSys = await showConfirm({
+      title: '需要开启麦克风权限',
+      message: `无法访问麦克风。请前往：${app.sysPerm.mic_guide || '系统设置 → 隐私与安全性 → 麦克风'}，开启「口播练声室」后返回重试。`,
+      okText: '打开系统权限设置',
+      cancelText: '稍后处理',
+    });
+    if (goSys) openPermissionSettings('microphone');
+  }
 }
 
 async function backupDraft() {
@@ -2808,6 +3087,93 @@ function statusTag(st) {
   return '<span class="tag-pill orange">转写中</span>';
 }
 
+function scoreBadgeHtml(sc) {
+  if (!sc || !sc.available) return '';
+  const cls = sc.total >= 80 ? 'green' : (sc.total >= 68 ? '' : 'orange');
+  return `<span class="tag-pill ${cls}" style="font-variant-numeric:tabular-nums;">${sc.total}分</span>`;
+}
+
+function renderScoreCard(s) {
+  const sc = s.score;
+  const selfRating = s.self_rating || 0;
+  const rateLabels = ['未自评', '有点卡壳', '一般般', '还不错', '很顺很像我', '状态拉满'];
+  const starsHtml = [1, 2, 3, 4, 5].map(n => `
+    <button type="button" class="star-rate-btn ${n <= selfRating ? 'on' : ''}" title="${n} 星：${rateLabels[n]}" onclick="rateSession('${s.id}', ${n})">
+      ${n <= selfRating ? ICONS.starFilled : ICONS.starOutline}
+    </button>
+  `).join('');
+
+  if (!sc || !sc.available) {
+    if (s.status !== 'done') return '';
+    return `
+      <div class="score-card">
+        <div class="self-rate-row" style="padding-top:0;border-top:none;">
+          <span style="font-size:12px;color:var(--label-2);">转写字数不足，暂无法生成五维客观评分</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11.5px;color:var(--label-2);">我的自评</span>
+            <div class="star-rate-group">${starsHtml}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  const r = 31;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - Math.max(0, Math.min(100, sc.total)) / 100);
+  const strokeColor = sc.total >= 85 ? 'var(--sys-green)' : (sc.total >= 70 ? 'var(--accent)' : 'var(--sys-orange)');
+  const dimsHtml = (sc.dimensions || []).map(d => {
+    const cls = d.score >= 85 ? 'high' : (d.score >= 70 ? 'mid' : 'low');
+    return `
+      <div class="score-dim-row" title="${esc(d.detail)}">
+        <span class="score-dim-name">${esc(d.label)}</span>
+        <div class="score-bar-track"><div class="score-bar-fill ${cls}" style="width:${d.score}%;"></div></div>
+        <span class="score-dim-val">${d.score}</span>
+      </div>
+    `;
+  }).join('');
+  const tipsHtml = (sc.tips || []).map(t => `<div>· ${esc(t)}</div>`).join('');
+
+  return `
+    <div class="score-card">
+      <div class="score-main">
+        <div class="score-ring-box">
+          <div class="score-ring-wrap">
+            <svg class="score-ring-svg" viewBox="0 0 78 78">
+              <circle cx="39" cy="39" r="${r}" fill="none" stroke="var(--seg-track)" stroke-width="6"></circle>
+              <circle cx="39" cy="39" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="6" stroke-linecap="round"
+                stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 39 39)"></circle>
+            </svg>
+            <div class="score-ring-center">
+              <span class="score-ring-num">${sc.total}</span>
+              <span class="score-ring-grade">${esc(sc.grade)} 级</span>
+            </div>
+          </div>
+          <div class="score-grade-sub">${esc(sc.grade_label)}</div>
+        </div>
+        <div class="score-dims">${dimsHtml}</div>
+      </div>
+      ${tipsHtml ? `<div class="score-tips">${tipsHtml}</div>` : ''}
+      <div class="self-rate-row">
+        <span style="font-size:11.5px;color:var(--label-2);">我的主观自评：<strong style="color:var(--label);">${rateLabels[selfRating] || '未自评'}</strong></span>
+        <div class="star-rate-group">${starsHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+async function rateSession(sessionId, stars) {
+  try {
+    const next = (app.activeSession && app.activeSession.self_rating === stars) ? 0 : stars;
+    app.activeSession = await invoke('update_session', { sessionId, selfRating: next });
+    renderDetail();
+    loadSessions();
+    toast(next > 0 ? `已为本次表达打 ${next} 星` : '已清除主观自评');
+  } catch (e) {
+    toast('评分保存失败：' + e);
+  }
+}
+
 async function loadSessions() {
   const list = await invoke('list_sessions');
   app.sessions = list || [];
@@ -2828,13 +3194,14 @@ async function loadSessions() {
 
   listEl.innerHTML = app.sessions.map(s => `
     <div class="session-row ${s.id === app.activeSessionId ? 'active' : ''}" onclick="openSession('${s.id}')">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
         <span style="font-size:11px;color:var(--label-3);font-variant-numeric:tabular-nums;">${(s.created_at || '').replace('T', ' ').slice(5, 16)}</span>
-        ${statusTag(s.status)}
+        <span style="display:inline-flex;align-items:center;gap:4px;">${scoreBadgeHtml(s.score)}${statusTag(s.status)}</span>
       </div>
       <div class="session-row-title">${esc(s.topic_title)}</div>
       <div class="session-row-meta">
         <span>${fmt(s.duration_seconds)}</span><span>·</span><span>${s.char_count || 0} 字</span>
+        ${(s.self_rating && s.self_rating > 0) ? `<span>·</span><span style="color:var(--sys-orange-text);">自评 ${s.self_rating}★</span>` : ''}
         ${(s.quotes && s.quotes.length) ? `<span>·</span><span style="color:var(--accent);">${s.quotes.length} 标星</span>` : ''}
       </div>
     </div>
@@ -2923,6 +3290,7 @@ function renderDetail() {
       <button id="speedBtn" class="speed-btn" onclick="cycleSpeed()">${app.playbackRate}x</button>
       <audio id="rawAudio" preload="metadata" src="http://127.0.0.1:${app.audioPort}/audio/${s.id}"></audio>
     </div>
+    ${renderScoreCard(s)}
     <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:0.5px solid var(--hairline-soft);">
       <div class="sys-seg">
         <button type="button" class="${app.trMode==='segments'?'active':''}" onclick="app.trMode='segments';renderDetail()">分段回听与标星</button>
@@ -2985,10 +3353,11 @@ async function loadStyle() {
 
   document.getElementById('kpiRow').innerHTML = `
     <div class="kpi-box"><div class="kpi-label">风格成熟度</div><div class="kpi-val" style="color:var(--sys-green-text);">${sm.maturity.level} ${sm.maturity.label}</div><div class="kpi-sub">进度 ${sm.maturity.score}/100</div></div>
+    <div class="kpi-box"><div class="kpi-label">平均口播评分</div><div class="kpi-val" style="color:var(--accent);">${sm.avg_score ? sm.avg_score + ' 分' : '-'}</div><div class="kpi-sub">${sm.best_score ? `最高 ${sm.best_score} 分` : '完成转写后自动评分'}${sm.avg_self_rating ? ` · 自评 ${sm.avg_self_rating}★` : ''}</div></div>
     <div class="kpi-box"><div class="kpi-label">累计语料</div><div class="kpi-val">${sm.total_chars.toLocaleString()} 字</div><div class="kpi-sub">${sm.transcribed_sessions} 期 · ${sm.total_minutes} 分钟</div></div>
-    <div class="kpi-box"><div class="kpi-label">平均语速</div><div class="kpi-val">${sm.avg_cpm || '-'}</div><div class="kpi-sub">字 / 分钟</div></div>
-    <div class="kpi-box"><div class="kpi-label">平均气口</div><div class="kpi-val">${sm.avg_clause_len || '-'} 字</div><div class="kpi-sub">问句占比 ${sm.question_ratio}%</div></div>
+    <div class="kpi-box"><div class="kpi-label">语速与气口</div><div class="kpi-val">${sm.avg_cpm || '-'} <span style="font-size:12px;font-weight:500;color:var(--label-2);">字/分</span></div><div class="kpi-sub">气口 ${sm.avg_clause_len || '-'} 字 · 问句 ${sm.question_ratio}%</div></div>
   `;
+  renderScoreTrendChart(a.score_trend || [], sm.best_score || 0);
   document.getElementById('autoRulesList').innerHTML = (a.style_rules_preview && a.style_rules_preview.length)
     ? a.style_rules_preview.map(r => `<li>${esc(r)}</li>`).join('')
     : '<li style="color:var(--label-3);list-style:none;margin-left:-18px;">录完第一段音频后自动提炼你的语速、断句、视角和口癖规律。</li>';
@@ -3003,6 +3372,209 @@ async function loadStyle() {
     ? a.favorite_quotes.slice(0, 8).map(q => `<div class="quote-row">“${esc(q.text)}”</div>`).join('')
     : '<div style="font-size:12px;color:var(--label-3);">在「录音记录」中点击「像我」即可收藏原声金句。</div>';
   document.getElementById('mdPreview').textContent = data.markdown || '';
+}
+
+function renderScoreTrendChart(items, bestScore) {
+  const wrap = document.getElementById('scoreTrendChart');
+  const bestEl = document.getElementById('trendBestBadge');
+  if (bestEl) {
+    bestEl.textContent = bestScore > 0 ? `最高 ${bestScore} 分` : '暂无评分';
+    bestEl.className = bestScore >= 80 ? 'tag-pill green' : 'tag-pill neutral';
+  }
+  if (!wrap) return;
+  if (!items || !items.length) {
+    wrap.innerHTML = '<div class="trend-empty">完成第一条录音转写后，这里会自动绘制你的五维口播评分成长曲线。</div>';
+    return;
+  }
+  const w = 680;
+  const h = 146;
+  const padL = 32;
+  const padR = 24;
+  const padT = 22;
+  const padB = 26;
+  const innerW = w - padL - padR;
+  const innerH = h - padT - padB;
+  const minY = 40;
+  const maxY = 100;
+
+  const pts = items.map((it, idx) => {
+    const x = items.length === 1 ? padL + innerW / 2 : padL + (innerW * idx) / (items.length - 1);
+    const clamped = Math.max(minY, Math.min(maxY, Number(it.score) || 0));
+    const y = padT + innerH * (1 - (clamped - minY) / (maxY - minY));
+    return { ...it, x, y };
+  });
+
+  const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const areaPath = pts.length > 1
+    ? `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`
+    : '';
+
+  const gridLines = [60, 80, 100].map(val => {
+    const gy = padT + innerH * (1 - (val - minY) / (maxY - minY));
+    return `
+      <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${w - padR}" y2="${gy.toFixed(1)}" stroke="var(--hairline-soft)" stroke-dasharray="3 3" />
+      <text x="${padL - 6}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--label-3)">${val}</text>
+    `;
+  }).join('');
+
+  const dots = pts.map(p => `
+    <g>
+      <title>${esc(p.topic)} · ${p.score}分 (${esc(p.grade)}级)${p.self_rating ? ` · 自评 ${p.self_rating}星` : ''}</title>
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--detail-bg)" stroke="var(--accent)" stroke-width="2.2" />
+      <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--label)">${p.score}</text>
+      <text x="${p.x.toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="10" fill="var(--label-3)">${esc(p.label)}</text>
+    </g>
+  `).join('');
+
+  wrap.innerHTML = `
+    <svg class="trend-chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="scoreAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.01" />
+        </linearGradient>
+      </defs>
+      ${gridLines}
+      ${areaPath ? `<path d="${areaPath}" fill="url(#scoreAreaGrad)" />` : ''}
+      ${pts.length > 1 ? `<path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+      ${dots}
+    </svg>
+  `;
+}
+
+/* ==================== PERMISSIONS REMINDER ==================== */
+async function detectMicPermission() {
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      const res = await navigator.permissions.query({ name: 'microphone' });
+      if (res && ['granted', 'denied', 'prompt'].includes(res.state)) {
+        app.micPerm = res.state;
+        res.onchange = () => {
+          app.micPerm = res.state;
+          renderPermissionUI();
+        };
+        return app.micPerm;
+      }
+    }
+  } catch (_) {}
+  try {
+    if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      const hasLabeledMic = devs.some(d => d.kind === 'audioinput' && d.label && d.label.trim().length > 0);
+      if (hasLabeledMic) {
+        app.micPerm = 'granted';
+        return 'granted';
+      }
+    }
+  } catch (_) {}
+  if (app.micPerm === 'unknown') app.micPerm = 'prompt';
+  return app.micPerm;
+}
+
+function renderPermissionUI() {
+  const micState = app.micPerm;
+  const filesOk = !!(app.sysPerm.data_dir_writable && app.sysPerm.export_dir_writable);
+
+  const micLabel = micState === 'granted' ? '已授权' : (micState === 'denied' ? '已拒绝' : '待授权');
+  const micCls = micState === 'granted' ? 'tag-pill green' : (micState === 'denied' ? 'tag-pill red' : 'tag-pill orange');
+  const filesLabel = filesOk ? '可正常读写' : '受限';
+  const filesCls = filesOk ? 'tag-pill green' : 'tag-pill red';
+
+  ['ob', 'gen'].forEach(prefix => {
+    const mTag = document.getElementById(prefix + 'MicPermTag');
+    const mGuide = document.getElementById(prefix + 'MicPermGuide');
+    const mBtn = document.getElementById(prefix + 'MicReqBtn');
+    const fTag = document.getElementById(prefix + 'FilesPermTag');
+    const fGuide = document.getElementById(prefix + 'FilesPermGuide');
+    if (mTag) { mTag.textContent = micLabel; mTag.className = micCls; }
+    if (mGuide && app.sysPerm.mic_guide) {
+      mGuide.textContent = micState === 'granted'
+        ? '麦克风已就绪，可随时开始录音训练'
+        : `若无法录音请检查：${app.sysPerm.mic_guide}`;
+    }
+    if (mBtn) {
+      mBtn.style.display = micState === 'granted' ? 'none' : 'inline-flex';
+      mBtn.textContent = micState === 'denied' ? '重新检测' : '授权麦克风';
+    }
+    if (fTag) { fTag.textContent = filesLabel; fTag.className = filesCls; }
+    if (fGuide) {
+      fGuide.textContent = filesOk
+        ? `数据与文案规则目录均可正常写入`
+        : `写入受限，请检查：${app.sysPerm.files_guide || '系统隐私设置'}`;
+    }
+  });
+
+  // Train view top reminder banner
+  const area = document.getElementById('permReminderArea');
+  if (!area) return;
+  if (app.permBannerDismissed || (micState === 'granted' && filesOk)) {
+    area.innerHTML = '';
+    return;
+  }
+  const isDenied = micState === 'denied' || !filesOk;
+  const titleText = !filesOk
+    ? '文案规则目录写入受限，可能无法自动同步风格档案'
+    : (micState === 'denied' ? '麦克风权限未开启，当前无法开始录音' : '提醒：尚未授权麦克风权限，建议提前开启以免录音中断');
+  const subText = !filesOk ? (app.sysPerm.files_guide || '') : (app.sysPerm.mic_guide || '');
+  area.innerHTML = `
+    <div class="perm-banner ${isDenied ? 'danger' : ''}">
+      <div class="perm-banner-left">
+        <span class="perm-banner-icon">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+        </span>
+        <div class="row-info">
+          <span class="row-title" style="font-size:12.5px;">${esc(titleText)}</span>
+          ${subText ? `<span class="row-sub">${esc(subText)}</span>` : ''}
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        ${micState !== 'granted' ? `<button class="sys-btn sys-btn-accent sys-btn-sm" onclick="requestMicPermission()">立即授权</button>` : ''}
+        <button class="sys-btn sys-btn-sm" onclick="openPermissionSettings('${!filesOk ? 'files' : 'microphone'}')">系统设置</button>
+        <button class="sys-btn sys-btn-plain sys-btn-sm" onclick="app.permBannerDismissed=true;renderPermissionUI()" title="本次暂不提醒">忽略</button>
+      </div>
+    </div>
+  `;
+}
+
+async function refreshPermissions(showToast = false) {
+  try {
+    app.sysPerm = await invoke('check_system_permissions');
+  } catch (_) {}
+  await detectMicPermission();
+  renderPermissionUI();
+  if (showToast) {
+    toast(app.micPerm === 'granted' ? '权限检测正常：麦克风与本地目录均已就绪' : '权限状态已刷新');
+  }
+}
+
+async function requestMicPermission() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop());
+    app.micPerm = 'granted';
+    app.permBannerDismissed = false;
+    renderPermissionUI();
+    toast('麦克风权限已授权，可以随时开始录音');
+  } catch (_) {
+    app.micPerm = 'denied';
+    renderPermissionUI();
+    const openSys = await showConfirm({
+      title: '系统阻止了麦克风访问',
+      message: `请在系统设置中允许「口播练声室」使用麦克风：${app.sysPerm.mic_guide || '隐私与安全性 → 麦克风'}`,
+      okText: '打开系统设置',
+      cancelText: '稍后',
+    });
+    if (openSys) openPermissionSettings('microphone');
+  }
+}
+
+async function openPermissionSettings(target = 'microphone') {
+  try {
+    await invoke('open_permission_settings', { target });
+    toast('已为你打开系统权限设置，开启后切回本软件会自动刷新');
+  } catch (e) {
+    toast(String(e));
+  }
 }
 
 async function manualSyncStyle() { try { await invoke('sync_style_profile'); toast('已同步到文案规则，以后写稿自动生效'); await loadStyle(); } catch (e) { toast('同步失败：' + e); } }
@@ -3236,7 +3808,7 @@ function updateObFooterButtons() {
   const skip = document.getElementById('obBtnSkip');
   if (!prev || !next || !skip) return;
   prev.style.visibility = app.obStep === 0 ? 'hidden' : 'visible';
-  if (app.obStep < 2) {
+  if (app.obStep < 3) {
     next.textContent = '下一步';
     skip.style.display = 'none';
   } else {
@@ -3246,7 +3818,7 @@ function updateObFooterButtons() {
 }
 
 function renderObStep(dir = 1) {
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     const el = document.getElementById('obStep' + i);
     if (!el) continue;
     el.classList.remove('active', 'dir-back');
@@ -3260,7 +3832,8 @@ function renderObStep(dir = 1) {
     d.classList.toggle('done', idx < app.obStep);
   });
   updateObFooterButtons();
-  if (app.obStep === 2) refreshAsrModels(false);
+  if (app.obStep === 2) refreshPermissions(false);
+  if (app.obStep === 3) refreshAsrModels(false);
 }
 
 function openOnboarding(step = 0) {
@@ -3288,11 +3861,11 @@ function obStepMove(delta) {
     if (setPn) setPn.value = nameVal;
     if (sidePn) sidePn.textContent = nameVal;
   }
-  if (app.obStep === 2 && delta > 0) {
+  if (app.obStep === 3 && delta > 0) {
     finishOnboarding();
     return;
   }
-  app.obStep = Math.max(0, Math.min(2, app.obStep + delta));
+  app.obStep = Math.max(0, Math.min(3, app.obStep + delta));
   renderObStep(delta);
 }
 
@@ -3501,9 +4074,10 @@ async function openUpdateDownload() {
     const boot = await invoke('get_bootstrap');
     app.platform = boot.platform || 'macos';
     document.documentElement.classList.add(`platform-${app.platform}`);
-    app.version = boot.version || '1.2.0';
+    app.version = boot.version || '1.3.0';
     app.customAvatar = boot.custom_avatar || '';
     app.asr = boot.asr || { has_local_model: false, selected_model_path: '', models_dir: '', models: [] };
+    if (boot.permissions) app.sysPerm = boot.permissions;
     const verEl = document.getElementById('appVersionText');
     if (verEl) verEl.textContent = `v${app.version}`;
     const dbEl = document.getElementById('dbPathText');
@@ -3512,6 +4086,7 @@ async function openUpdateDownload() {
     app.audioPort = boot.audio_port;
     syncThemeButtons(app.settings.theme_mode || 'system');
     await syncSystemAppearance();
+    await refreshPermissions(false);
     populateSettingsUI();
     updateTimer();
 

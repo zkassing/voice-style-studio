@@ -217,7 +217,12 @@ fn compute_style_profile(db: &Database, export_path: Option<&str>) -> Result<Val
     let sessions = db.list_sessions()?;
     let settings = load_settings_inner(db);
     let ai_profile = db.get_kv("ai_style_profile").unwrap_or_default();
-    let (analysis, md) = analyzer::analyze_and_render(&sessions, &settings.custom_notes, &ai_profile);
+    let (analysis, md) = analyzer::analyze_and_render(
+        &sessions,
+        &settings.custom_notes,
+        &ai_profile,
+        settings.target_minutes,
+    );
 
     if let Some(ep) = export_path {
         if !ep.trim().is_empty() {
@@ -548,12 +553,100 @@ fn get_system_appearance() -> Value {
 
 /* ==================== TAURI COMMANDS ==================== */
 
+fn can_write_dir(dir: &Path) -> bool {
+    if fs::create_dir_all(dir).is_err() {
+        return false;
+    }
+    let probe = dir.join(".vss_perm_probe");
+    match fs::write(&probe, b"ok") {
+        Ok(_) => {
+            let _ = fs::remove_file(&probe);
+            true
+        }
+        Err(_) => false,
+    }
+}
+
+fn check_system_permissions_inner(data_dir: &Path, settings: &Settings) -> Value {
+    let data_writable = can_write_dir(data_dir);
+    let export_parent = Path::new(settings.rule_export_path.trim())
+        .parent()
+        .unwrap_or(data_dir);
+    let export_writable = can_write_dir(export_parent);
+
+    let (mic_guide, files_guide) = if cfg!(target_os = "macos") {
+        (
+            "系统设置 → 隐私与安全性 → 麦克风 → 开启「口播练声室」",
+            "系统设置 → 隐私与安全性 → 文件与文件夹 → 允许访问对应目录",
+        )
+    } else if cfg!(target_os = "windows") {
+        (
+            "设置 → 隐私和安全性 → 麦克风 → 开启麦克风访问权限与桌面应用访问",
+            "确认当前账户对文档目录拥有写入权限",
+        )
+    } else {
+        (
+            "请在系统音频设置中确认麦克风输入已启用",
+            "请确认当前用户对数据目录拥有读写权限",
+        )
+    };
+
+    json!({
+        "platform": current_platform(),
+        "data_dir_writable": data_writable,
+        "export_dir_writable": export_writable,
+        "export_dir": export_parent.to_string_lossy(),
+        "mic_guide": mic_guide,
+        "files_guide": files_guide,
+    })
+}
+
+#[tauri::command]
+fn check_system_permissions(state: State<AppState>) -> Value {
+    let settings = load_settings_inner(&state.db);
+    check_system_permissions_inner(&state.data_dir, &settings)
+}
+
+#[tauri::command]
+fn open_permission_settings(target: String) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        let uri = match target.as_str() {
+            "files" => "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders",
+            _ => "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
+        };
+        Command::new("/usr/bin/open")
+            .arg(uri)
+            .spawn()
+            .map_err(|e| format!("无法打开 macOS 系统设置: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let uri = match target.as_str() {
+            "files" => "ms-settings:privacy-broadfilesystemaccess",
+            _ => "ms-settings:privacy-microphone",
+        };
+        make_cmd("cmd")
+            .args(["/C", "start", "", uri])
+            .spawn()
+            .map_err(|e| format!("无法打开 Windows 隐私设置: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        let _ = target;
+        Err("当前系统请手动前往系统设置开启权限".to_string())
+    }
+}
+
 #[tauri::command]
 fn get_bootstrap(state: State<AppState>) -> Value {
     let settings = load_settings_inner(&state.db);
     let custom_avatar = state.db.get_kv("custom_avatar").unwrap_or_default();
     let onboarding_completed = state.db.get_kv("onboarding_completed").as_deref() == Some("1");
     let asr_scan = asr::scan_models(&state.data_dir, &settings.asr_model_path);
+    let permissions = check_system_permissions_inner(&state.data_dir, &settings);
 
     json!({
         "platform": current_platform(),
@@ -563,6 +656,7 @@ fn get_bootstrap(state: State<AppState>) -> Value {
         "custom_avatar": custom_avatar,
         "onboarding_completed": onboarding_completed,
         "asr": asr_scan,
+        "permissions": permissions,
         "audio_port": state.audio_port,
         "db_path": state.db.db_path.to_string_lossy(),
         "data_dir": state.data_dir.to_string_lossy(),
@@ -977,10 +1071,12 @@ fn promote_draft(state: State<AppState>, draft_id: String) -> Result<Value, Stri
         transcript_edited: None,
         segments_json: "[]".to_string(),
         transcribe_elapsed: None,
+        self_rating: 0,
     };
+    let target_min = load_settings_inner(&state.db).target_minutes;
     state.db.insert_session(&rec)?;
     spawn_transcription(state.data_dir.clone(), Arc::clone(&state.db), sid);
-    Ok(session_to_json(&rec, false))
+    Ok(session_to_json(&rec, target_min, false))
 }
 
 #[tauri::command]
@@ -1051,15 +1147,18 @@ fn submit_recording(
         transcript_edited: None,
         segments_json: "[]".to_string(),
         transcribe_elapsed: None,
+        self_rating: 0,
     };
+    let target_min = load_settings_inner(&state.db).target_minutes;
     state.db.insert_session(&rec)?;
     spawn_transcription(state.data_dir.clone(), Arc::clone(&state.db), sid);
-    Ok(session_to_json(&rec, false))
+    Ok(session_to_json(&rec, target_min, false))
 }
 
-fn session_to_json(rec: &SessionRecord, include_detail: bool) -> Value {
+fn session_to_json(rec: &SessionRecord, target_minutes: u32, include_detail: bool) -> Value {
     let text = rec.effective_transcript();
     let char_count = analyzer::count_zh_chars(text);
+    let score = analyzer::score_session(rec, target_minutes);
     let mut v = json!({
         "id": rec.id,
         "topic_title": rec.topic_title,
@@ -1073,6 +1172,8 @@ fn session_to_json(rec: &SessionRecord, include_detail: bool) -> Value {
         "transcribed_at": rec.transcribed_at,
         "char_count": char_count,
         "transcribe_elapsed": rec.transcribe_elapsed,
+        "self_rating": rec.self_rating,
+        "score": score,
     });
     if include_detail {
         let segs: Value = serde_json::from_str(&rec.segments_json).unwrap_or_else(|_| json!([]));
@@ -1086,22 +1187,24 @@ fn session_to_json(rec: &SessionRecord, include_detail: bool) -> Value {
 
 #[tauri::command]
 fn list_sessions(state: State<AppState>) -> Vec<Value> {
+    let target_min = load_settings_inner(&state.db).target_minutes;
     state
         .db
         .list_sessions()
         .unwrap_or_default()
         .iter()
-        .map(|r| session_to_json(r, false))
+        .map(|r| session_to_json(r, target_min, false))
         .collect()
 }
 
 #[tauri::command]
 fn get_session(state: State<AppState>, session_id: String) -> Result<Value, String> {
+    let target_min = load_settings_inner(&state.db).target_minutes;
     let rec = state
         .db
         .get_session(&session_id)?
         .ok_or_else(|| "未找到该录音记录".to_string())?;
-    Ok(session_to_json(&rec, true))
+    Ok(session_to_json(&rec, target_min, true))
 }
 
 #[tauri::command]
@@ -1111,10 +1214,11 @@ fn update_session(
     transcript: Option<String>,
     quotes: Option<Vec<QuoteItem>>,
     topic_title: Option<String>,
+    self_rating: Option<i32>,
 ) -> Result<Value, String> {
     state
         .db
-        .update_session_user_fields(&session_id, topic_title, quotes, transcript)?;
+        .update_session_user_fields(&session_id, topic_title, quotes, transcript, self_rating)?;
     let settings = load_settings_inner(&state.db);
     if settings.auto_sync_rule_file {
         let _ = compute_style_profile(&state.db, Some(&settings.rule_export_path));
@@ -1425,6 +1529,8 @@ pub fn run() {
             get_bootstrap,
             complete_onboarding,
             set_theme_mode,
+            check_system_permissions,
+            open_permission_settings,
             scan_asr_models,
             select_asr_model,
             download_asr_model,
