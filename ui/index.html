@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="system">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -89,71 +89,70 @@
       --alert-bg: rgba(246, 246, 248, 0.86);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --label: rgba(255, 255, 255, 0.92);
-        --label-2: rgba(255, 255, 255, 0.58);
-        --label-3: rgba(255, 255, 255, 0.36);
+    html[data-theme="dark"],
+    html[data-theme="system"].os-dark {
+      --label: rgba(255, 255, 255, 0.92);
+      --label-2: rgba(255, 255, 255, 0.58);
+      --label-3: rgba(255, 255, 255, 0.36);
 
-        --sidebar-alpha: calc(0.10 + var(--sys-tint) * 0.28);
-        --group-alpha: calc(0.24 + var(--sys-tint) * 0.40);
-        --group-subtle-alpha: calc(0.14 + var(--sys-tint) * 0.26);
-        --control-alpha: calc(0.24 + var(--sys-tint) * 0.34);
+      --sidebar-alpha: calc(0.10 + var(--sys-tint) * 0.28);
+      --group-alpha: calc(0.24 + var(--sys-tint) * 0.40);
+      --group-subtle-alpha: calc(0.14 + var(--sys-tint) * 0.26);
+      --control-alpha: calc(0.24 + var(--sys-tint) * 0.34);
 
-        --sidebar-bg: rgba(30, 31, 34, calc(0.18 + var(--sys-tint) * 0.34));
-        --detail-bg: #1e1e20;
-        --header-glass: linear-gradient(
-          180deg,
-          rgba(30, 30, 32, calc(0.62 + var(--sys-tint) * 0.22)) 0%,
-          rgba(30, 30, 32, calc(0.34 + var(--sys-tint) * 0.20)) 78%,
-          rgba(30, 30, 32, 0) 100%
-        );
-        --sidebar-rim:
-          inset 0 1px 0.5px rgba(255, 255, 255, 0.24),
-          inset 0 -0.5px 0 rgba(255, 255, 255, 0.06),
-          0 0 0 0.5px rgba(0, 0, 0, 0.35),
-          0 12px 32px rgba(0, 0, 0, 0.34);
+      --sidebar-bg: rgba(30, 31, 34, calc(0.18 + var(--sys-tint) * 0.34));
+      --detail-bg: #1e1e20;
+      --header-glass: linear-gradient(
+        180deg,
+        rgba(30, 30, 32, calc(0.62 + var(--sys-tint) * 0.22)) 0%,
+        rgba(30, 30, 32, calc(0.34 + var(--sys-tint) * 0.20)) 78%,
+        rgba(30, 30, 32, 0) 100%
+      );
+      --sidebar-rim:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.24),
+        inset 0 -0.5px 0 rgba(255, 255, 255, 0.06),
+        0 0 0 0.5px rgba(0, 0, 0, 0.35),
+        0 12px 32px rgba(0, 0, 0, 0.34);
 
-        --group-bg: #28282c;
-        --group-subtle: #202024;
-        --control-bg: rgba(58, 59, 66, 0.72);
-        --control-hover: rgba(74, 76, 84, 0.90);
-        --seg-track: rgba(255, 255, 255, 0.10);
-        --seg-thumb: rgba(255, 255, 255, 0.22);
-        --hairline: rgba(255, 255, 255, 0.11);
-        --hairline-soft: rgba(255, 255, 255, 0.07);
-        --row-hover: rgba(255, 255, 255, 0.07);
+      --group-bg: #28282c;
+      --group-subtle: #202024;
+      --control-bg: rgba(58, 59, 66, 0.72);
+      --control-hover: rgba(74, 76, 84, 0.90);
+      --seg-track: rgba(255, 255, 255, 0.10);
+      --seg-thumb: rgba(255, 255, 255, 0.22);
+      --hairline: rgba(255, 255, 255, 0.11);
+      --hairline-soft: rgba(255, 255, 255, 0.07);
+      --row-hover: rgba(255, 255, 255, 0.07);
 
-        --lg-dock-bg: linear-gradient(
-          155deg,
-          rgba(255, 255, 255, calc(0.14 + var(--sys-tint) * 0.22)) 0%,
-          rgba(255, 255, 255, calc(0.05 + var(--sys-tint) * 0.12)) 55%,
-          rgba(255, 255, 255, calc(0.10 + var(--sys-tint) * 0.18)) 100%
-        );
-        --lg-rim-grad: linear-gradient(
-          135deg,
-          rgba(255, 255, 255, 0.42) 0%,
-          rgba(255, 255, 255, 0.09) 34%,
-          rgba(255, 255, 255, 0.03) 56%,
-          rgba(255, 255, 255, 0.24) 100%
-        );
-        --lg-glint: rgba(255, 255, 255, 0.18);
+      --lg-dock-bg: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, calc(0.14 + var(--sys-tint) * 0.22)) 0%,
+        rgba(255, 255, 255, calc(0.05 + var(--sys-tint) * 0.12)) 55%,
+        rgba(255, 255, 255, calc(0.10 + var(--sys-tint) * 0.18)) 100%
+      );
+      --lg-rim-grad: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.09) 34%,
+        rgba(255, 255, 255, 0.03) 56%,
+        rgba(255, 255, 255, 0.24) 100%
+      );
+      --lg-glint: rgba(255, 255, 255, 0.18);
 
-        --sys-red: #ff453a;
-        --sys-red-tint: rgba(255, 69, 58, 0.22);
-        --sys-orange: #ff9f0a;
-        --sys-orange-text: #ff9f0a;
-        --sys-orange-tint: rgba(255, 159, 10, 0.22);
-        --sys-green: #30d158;
-        --sys-green-text: #30d158;
-        --sys-green-tint: rgba(48, 209, 88, 0.20);
-        --sys-purple: #bf5af2;
-        --sys-gray: #8e8e93;
+      --sys-red: #ff453a;
+      --sys-red-tint: rgba(255, 69, 58, 0.22);
+      --sys-orange: #ff9f0a;
+      --sys-orange-text: #ff9f0a;
+      --sys-orange-tint: rgba(255, 159, 10, 0.22);
+      --sys-green: #30d158;
+      --sys-green-text: #30d158;
+      --sys-green-tint: rgba(48, 209, 88, 0.20);
+      --sys-purple: #bf5af2;
+      --sys-gray: #8e8e93;
 
-        --code-bg: rgba(14, 15, 18, 0.74);
-        --code-fg: #ebebf0;
-        --alert-bg: rgba(38, 39, 44, 0.88);
-      }
+      --code-bg: rgba(14, 15, 18, 0.74);
+      --code-fg: #ebebf0;
+      --alert-bg: rgba(38, 39, 44, 0.88);
     }
 
     /* Follow macOS Reduce Transparency & Increase Contrast */
@@ -164,14 +163,13 @@
       --control-bg: #ffffff;
       --alert-bg: #f5f5f7;
     }
-    @media (prefers-color-scheme: dark) {
-      html.reduce-transparency {
-        --sidebar-bg: #26272b;
-        --group-bg: #2d2e33;
-        --group-subtle: #222328;
-        --control-bg: #3a3b42;
-        --alert-bg: #2c2d32;
-      }
+    html.reduce-transparency[data-theme="dark"],
+    html.reduce-transparency[data-theme="system"].os-dark {
+      --sidebar-bg: #26272b;
+      --group-bg: #2d2e33;
+      --group-subtle: #222328;
+      --control-bg: #3a3b42;
+      --alert-bg: #2c2d32;
     }
     html.increase-contrast {
       --hairline: rgba(128, 128, 128, 0.40);
@@ -250,6 +248,328 @@
       height: 100vh;
       background: transparent;
       overflow: hidden;
+      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), filter 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+    }
+    .settings-shell.under-onboarding {
+      opacity: 0;
+      transform: scale(0.96);
+      filter: blur(14px);
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       FIRST-LAUNCH ONBOARDING WIZARD + SMOOTH MOTION
+       ========================================================================= */
+    .onboarding-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 46px 24px 28px;
+      background: var(--sidebar-bg);
+      opacity: 0;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .onboarding-layer.open {
+      display: flex;
+      opacity: 1;
+    }
+    .onboarding-layer.leaving {
+      opacity: 0;
+      transform: scale(1.045);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+    .ob-drag-strip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      z-index: 91;
+    }
+    .ob-card {
+      position: relative;
+      z-index: 92;
+      width: 560px;
+      max-width: 100%;
+      max-height: calc(100vh - 76px);
+      display: flex;
+      flex-direction: column;
+      background: var(--detail-bg);
+      border: 0.5px solid var(--hairline);
+      border-radius: 22px;
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(255, 255, 255, 0.25) inset;
+      overflow: hidden;
+      animation: obCardIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    html.platform-windows .ob-card {
+      border-radius: 12px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+    }
+    @keyframes obCardIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .ob-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px 12px;
+      border-bottom: 0.5px solid var(--hairline-soft);
+    }
+    .ob-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--label);
+    }
+    .ob-brand-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ff5e57 0%, #ff3b30 100%);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ob-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ob-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--seg-track);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
+    }
+    .ob-dot.done { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+    .ob-dot.active { width: 22px; background: var(--accent); }
+
+    .ob-stage {
+      padding: 24px 26px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .ob-step {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .ob-step.active {
+      display: flex;
+      animation: obStepSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .ob-step.active.dir-back {
+      animation-name: obStepSlideBack;
+    }
+    @keyframes obStepSlide {
+      from { opacity: 0; transform: translateX(22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes obStepSlideBack {
+      from { opacity: 0; transform: translateX(-22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .ob-head { text-align: center; }
+    .ob-title { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+    .ob-sub { font-size: 12.5px; color: var(--label-2); margin-top: 6px; line-height: 1.55; }
+
+    /* Step 1: Avatar & Name */
+    .ob-avatar-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0 4px;
+    }
+    .ob-avatar-ring {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 30%, transparent));
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ob-avatar-ring:hover { transform: scale(1.04); }
+    .ob-avatar-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--group-bg);
+    }
+    .ob-avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ob-avatar-cam {
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: 2px solid var(--detail-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Step 2: Theme Preview Cards */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 6px 0;
+    }
+    .theme-card {
+      border: 1.5px solid var(--hairline);
+      border-radius: 14px;
+      padding: 10px;
+      background: var(--group-bg);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    }
+    .theme-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+    .theme-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-tint);
+    }
+    .theme-preview {
+      height: 76px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 0.5px solid rgba(128, 128, 128, 0.22);
+      display: flex;
+      margin-bottom: 9px;
+      position: relative;
+    }
+    .tp-light { background: #ffffff; }
+    .tp-dark { background: #1e1e20; }
+    .tp-half { flex: 1; display: flex; flex-direction: column; padding: 8px; gap: 5px; }
+    .tp-side-l { width: 32%; background: #eef0f4; padding: 7px 5px; display: flex; flex-direction: column; gap: 4px; }
+    .tp-side-d { width: 32%; background: #292a2e; padding: 7px 5px; display: flex; flex-direction: column; gap: 4px; }
+    .tp-bar { height: 5px; border-radius: 3px; background: rgba(128, 128, 128, 0.25); }
+    .tp-bar.acc { background: #007aff; width: 72%; }
+    .tp-card-l { flex: 1; border-radius: 5px; background: #f4f5f7; }
+    .tp-card-d { flex: 1; border-radius: 5px; background: #2c2d31; }
+    .theme-card-name { font-size: 13px; font-weight: 600; color: var(--label); }
+    .theme-card-desc { font-size: 11px; color: var(--label-2); margin-top: 2px; }
+
+    /* Step 3 & General: Local ASR Model Manager */
+    .asr-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 12px;
+      background: var(--group-bg);
+      border: 0.5px solid var(--hairline);
+    }
+    .asr-banner.ok {
+      background: var(--sys-green-tint);
+      border-color: color-mix(in srgb, var(--sys-green) 35%, transparent);
+      color: var(--sys-green-text);
+    }
+    .asr-banner.warn {
+      background: var(--sys-orange-tint);
+      border-color: color-mix(in srgb, var(--sys-orange) 35%, transparent);
+      color: var(--sys-orange-text);
+    }
+    .asr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .asr-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--group-bg);
+      border: 1px solid var(--hairline);
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .asr-item.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-tint);
+    }
+    .asr-item-info { min-width: 0; flex: 1; }
+    .asr-item-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .asr-item-name { font-size: 13px; font-weight: 600; color: var(--label); }
+    .asr-item-desc { font-size: 11px; color: var(--label-2); margin-top: 3px; line-height: 1.45; }
+
+    .asr-dl-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--group-subtle);
+      border: 0.5px solid var(--hairline);
+    }
+    .asr-dl-box.show { display: flex; }
+    .asr-dl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .asr-dl-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--seg-track);
+      overflow: hidden;
+    }
+    .asr-dl-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .asr-dl-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--label-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ob-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px 18px;
+      border-top: 0.5px solid var(--hairline-soft);
+      background: var(--group-subtle);
     }
 
     /* Left Full-Height Translucent Sidebar (1:1 macOS System Settings) */
@@ -296,6 +616,7 @@
     }
     .profile-card.active .profile-sub { color: rgba(255, 255, 255, 0.82); }
     .profile-avatar {
+      position: relative;
       width: 38px;
       height: 38px;
       border-radius: 50%;
@@ -305,6 +626,7 @@
       justify-content: center;
       flex-shrink: 0;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.55);
+      cursor: pointer;
     }
     .profile-avatar img {
       width: 100%;
@@ -312,6 +634,200 @@
       object-fit: cover;
       display: block;
     }
+    .avatar-hover-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.44);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .profile-avatar:hover .avatar-hover-mask { opacity: 1; }
+
+    /* =========================================================================
+       Windows 11 Fluent Design (Mica + NavigationView + Fluent Controls)
+       Automatically activated on Windows via html.platform-windows
+       ========================================================================= */
+    .win-title-row { display: none; }
+    .win-caption-controls { display: none; }
+
+    html.platform-windows body {
+      font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    }
+    html.platform-windows {
+      --accent: #0067c0;
+      --accent-tint: rgba(0, 103, 192, 0.12);
+      --sidebar-bg: rgba(243, 243, 243, 0.58);
+      --detail-bg: rgba(249, 249, 249, 0.88);
+      --group-bg: rgba(255, 255, 255, 0.82);
+      --group-subtle: rgba(0, 0, 0, 0.032);
+      --control-bg: rgba(255, 255, 255, 0.78);
+      --control-hover: rgba(249, 249, 249, 0.96);
+      --hairline: rgba(0, 0, 0, 0.08);
+      --hairline-soft: rgba(0, 0, 0, 0.055);
+      --header-glass: linear-gradient(180deg, rgba(249, 249, 249, 0.82) 0%, rgba(249, 249, 249, 0.45) 78%, rgba(249, 249, 249, 0) 100%);
+    }
+    html.platform-windows[data-theme="dark"],
+    html.platform-windows[data-theme="system"].os-dark {
+      --accent: #60cdff;
+      --accent-tint: rgba(96, 205, 255, 0.16);
+      --sidebar-bg: rgba(32, 32, 32, 0.56);
+      --detail-bg: rgba(39, 39, 39, 0.86);
+      --group-bg: rgba(255, 255, 255, 0.055);
+      --group-subtle: rgba(255, 255, 255, 0.035);
+      --control-bg: rgba(255, 255, 255, 0.065);
+      --control-hover: rgba(255, 255, 255, 0.10);
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-soft: rgba(255, 255, 255, 0.06);
+      --header-glass: linear-gradient(180deg, rgba(39, 39, 39, 0.82) 0%, rgba(39, 39, 39, 0.45) 78%, rgba(39, 39, 39, 0) 100%);
+    }
+
+    html.platform-windows .traffic-light-zone { display: none; }
+    html.platform-windows .win-title-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      height: 44px;
+      padding: 0 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--label);
+      flex-shrink: 0;
+    }
+
+    /* Windows 11 Top-Right Caption Buttons (Min / Max / Close) */
+    html.platform-windows .win-caption-controls {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 36px;
+      display: inline-flex;
+      z-index: 105;
+    }
+    .win-cap-btn {
+      width: 46px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--label);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.1s ease, color 0.1s ease;
+    }
+    .win-cap-btn:hover { background: rgba(128, 128, 128, 0.14); }
+    .win-cap-btn.close:hover { background: #c42b1c; color: #fff; }
+
+    /* Reserve room on right of detail-header for Windows caption buttons */
+    html.platform-windows .detail-header {
+      height: 52px;
+      padding: 12px 152px 0 24px;
+    }
+    html.platform-windows .detail-scroll {
+      padding-top: 64px;
+    }
+
+    /* Windows 11 NavigationView Sidebar Item: Left 3px Accent Pill Indicator */
+    html.platform-windows .sys-nav-item {
+      position: relative;
+      height: 36px;
+      border-radius: 6px;
+      padding: 0 10px 0 12px;
+    }
+    html.platform-windows .sys-nav-item.active {
+      background: var(--row-hover);
+      color: var(--label);
+    }
+    html.platform-windows .sys-nav-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      bottom: 9px;
+      width: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    html.platform-windows .sys-nav-item.active .nav-right-meta {
+      color: var(--label-2);
+    }
+    /* Fluent linear icons instead of macOS colored rounded squares */
+    html.platform-windows .sys-badge {
+      background: transparent !important;
+      box-shadow: none !important;
+      color: var(--label-2);
+      width: 20px;
+      height: 20px;
+    }
+    html.platform-windows .sys-nav-item.active .sys-badge {
+      color: var(--accent);
+    }
+    html.platform-windows .profile-card.active {
+      background: var(--row-hover);
+      color: var(--label);
+    }
+    html.platform-windows .profile-card.active .profile-sub {
+      color: var(--label-2);
+    }
+
+    /* Windows 11 Fluent Radii & Controls */
+    html.platform-windows .sys-group,
+    html.platform-windows .kpi-box,
+    html.platform-windows .session-row,
+    html.platform-windows .sessions-empty {
+      border-radius: 8px;
+    }
+    html.platform-windows .sys-btn {
+      border-radius: 5px;
+      height: 30px;
+      font-weight: 400;
+    }
+    html.platform-windows .sys-btn-sm {
+      border-radius: 4px;
+      height: 26px;
+    }
+    html.platform-windows .sys-btn-accent {
+      box-shadow: none;
+    }
+    html.platform-windows .sys-seg {
+      border-radius: 6px;
+    }
+    html.platform-windows .sys-seg button {
+      border-radius: 4px;
+    }
+    html.platform-windows .sys-input {
+      border-radius: 5px;
+    }
+    /* Windows 11 Fluent Toggle Switch */
+    html.platform-windows .mac-switch { width: 40px; height: 20px; }
+    html.platform-windows .mac-switch-track {
+      background: transparent;
+      border: 1px solid var(--label-2);
+    }
+    html.platform-windows .mac-switch-track::after {
+      width: 12px;
+      height: 12px;
+      top: 3px;
+      left: 3px;
+      background: var(--label-2);
+      box-shadow: none;
+    }
+    html.platform-windows .mac-switch input:checked + .mac-switch-track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    html.platform-windows .mac-switch input:checked + .mac-switch-track::after {
+      background: #fff;
+      transform: translateX(20px);
+    }
+    html.platform-windows[data-theme="dark"] .sys-btn-accent,
+    html.platform-windows[data-theme="system"].os-dark .sys-btn-accent { color: #000; font-weight: 600; }
+    html.platform-windows[data-theme="dark"] .mac-switch input:checked + .mac-switch-track::after,
+    html.platform-windows[data-theme="system"].os-dark .mac-switch input:checked + .mac-switch-track::after { background: #000; }
     .profile-name { font-size: 13px; font-weight: 600; line-height: 1.25; }
     .profile-sub { font-size: 11px; color: var(--label-2); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
@@ -1043,22 +1559,194 @@
   </style>
 </head>
 <body>
-<div class="settings-shell">
-  <!-- Left Floating Glass Sidebar (System Settings Structure) -->
-  <aside class="sys-sidebar">
-    <!-- Traffic lights sit cleanly inside here via trafficLightPosition {x:24, y:32} -->
-    <div class="traffic-light-zone" data-tauri-drag-region></div>
+  <!-- Windows 11 Top-Right Window Caption Buttons (hidden on macOS) -->
+  <div class="win-caption-controls">
+    <button class="win-cap-btn" title="最小化" onclick="invoke('window_minimize')">
+      <svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.1"><line x1="0" y1="5" x2="10" y2="5"/></svg>
+    </button>
+    <button class="win-cap-btn" title="最大化 / 还原" onclick="invoke('window_toggle_maximize')">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="0.5" y="0.5" width="9" height="9" rx="1"/></svg>
+    </button>
+    <button class="win-cap-btn close" title="关闭" onclick="invoke('window_close')">
+      <svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.15"><line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/></svg>
+    </button>
+  </div>
 
-    <!-- Top Account-style Style Maturity Card -->
-    <button class="profile-card" data-tab="style" onclick="switchTab('style')">
-      <span class="profile-avatar">
-        <img src="avatar.jpg" alt="头像" />
+  <!-- First-Launch Onboarding Wizard -->
+  <div class="onboarding-layer" id="onboardingLayer">
+    <div class="ob-drag-strip" data-tauri-drag-region></div>
+    <div class="ob-card">
+      <div class="ob-top">
+        <div class="ob-brand">
+          <span class="ob-brand-dot">
+            <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          </span>
+          <span>口播练声室 · 初次设置</span>
+        </div>
+        <div class="ob-dots" id="obDots">
+          <span class="ob-dot active"></span>
+          <span class="ob-dot"></span>
+          <span class="ob-dot"></span>
+        </div>
+      </div>
+
+      <div class="ob-stage">
+        <!-- Step 0: Avatar & Name -->
+        <div class="ob-step active" id="obStep0">
+          <div class="ob-head">
+            <h2 class="ob-title">设置你的个人形象</h2>
+            <div class="ob-sub">挑一张喜欢的头像与显示名称，开启你的专属口播风格沉淀之旅。</div>
+          </div>
+
+          <div class="ob-avatar-hero">
+            <div class="ob-avatar-ring" onclick="document.getElementById('avatarInput').click()" title="点击更换头像">
+              <div class="ob-avatar-inner">
+                <img id="obAvatarImg" src="avatar.jpg" alt="头像" />
+              </div>
+              <span class="ob-avatar-cam">
+                <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+              </span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="sys-btn" onclick="document.getElementById('avatarInput').click()">上传自定义头像</button>
+              <button class="sys-btn sys-btn-plain" id="obBtnResetAvatar" style="display:none;" onclick="resetAvatar()">恢复默认</button>
+            </div>
+          </div>
+
+          <div class="sys-group">
+            <div class="sys-row">
+              <div class="row-info">
+                <span class="row-title">显示名称</span>
+                <span class="row-sub">展示在主界面左上角个人卡片中</span>
+              </div>
+              <div style="width:220px;">
+                <input type="text" class="sys-input" id="obProfileName" placeholder="我的口播风格" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1: Theme -->
+        <div class="ob-step" id="obStep1">
+          <div class="ob-head">
+            <h2 class="ob-title">选择界面主题</h2>
+            <div class="ob-sub">支持实时切换与原生窗口材质联动，后续随时可在「通用」里更改。</div>
+          </div>
+
+          <div class="theme-grid" id="obThemeGrid">
+            <div class="theme-card active" data-theme-choice="system" onclick="applyThemeChoice('system')">
+              <div class="theme-preview">
+                <div class="tp-half tp-light">
+                  <div class="tp-bar acc"></div>
+                  <div class="tp-card-l"></div>
+                </div>
+                <div class="tp-half tp-dark">
+                  <div class="tp-bar acc"></div>
+                  <div class="tp-card-d"></div>
+                </div>
+              </div>
+              <div class="theme-card-name">跟随系统</div>
+              <div class="theme-card-desc">自动同步深浅外观</div>
+            </div>
+
+            <div class="theme-card" data-theme-choice="light" onclick="applyThemeChoice('light')">
+              <div class="theme-preview tp-light">
+                <div class="tp-side-l">
+                  <div class="tp-bar acc"></div>
+                  <div class="tp-bar"></div>
+                  <div class="tp-bar"></div>
+                </div>
+                <div class="tp-half">
+                  <div class="tp-card-l"></div>
+                  <div class="tp-card-l"></div>
+                </div>
+              </div>
+              <div class="theme-card-name">浅色</div>
+              <div class="theme-card-desc">通透明亮玻璃质感</div>
+            </div>
+
+            <div class="theme-card" data-theme-choice="dark" onclick="applyThemeChoice('dark')">
+              <div class="theme-preview tp-dark">
+                <div class="tp-side-d">
+                  <div class="tp-bar acc"></div>
+                  <div class="tp-bar"></div>
+                  <div class="tp-bar"></div>
+                </div>
+                <div class="tp-half">
+                  <div class="tp-card-d"></div>
+                  <div class="tp-card-d"></div>
+                </div>
+              </div>
+              <div class="theme-card-name">深色</div>
+              <div class="theme-card-desc">沉浸专注暗色体验</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Local ASR Model -->
+        <div class="ob-step" id="obStep2">
+          <div class="ob-head">
+            <h2 class="ob-title">准备本地离线语音模型</h2>
+            <div class="ob-sub">纯 Rust 原生 Whisper 引擎，音频全程本机离线转写；已自动检索你电脑上的本地模型。</div>
+          </div>
+
+          <div class="asr-banner" id="obAsrBanner">
+            <span id="obAsrBannerText">正在检索本机模型...</span>
+            <button class="sys-btn sys-btn-sm" onclick="refreshAsrModels(true)">重新扫描</button>
+          </div>
+
+          <div class="asr-dl-box" id="obAsrDlBox">
+            <div class="asr-dl-top">
+              <strong id="obAsrDlName">正在下载模型...</strong>
+              <button class="sys-btn sys-btn-plain sys-btn-sm" style="color:var(--sys-red);" onclick="cancelModelDownload()">取消</button>
+            </div>
+            <div class="asr-dl-track"><div class="asr-dl-fill" id="obAsrDlFill"></div></div>
+            <div class="asr-dl-meta">
+              <span id="obAsrDlPct">0%</span>
+              <span id="obAsrDlStats">准备连接镜像源...</span>
+            </div>
+          </div>
+
+          <div class="asr-list" id="obAsrList"></div>
+        </div>
+      </div>
+
+      <div class="ob-footer">
+        <button class="sys-btn" id="obBtnPrev" style="visibility:hidden;" onclick="obStepMove(-1)">上一步</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="sys-btn sys-btn-plain" id="obBtnSkip" style="display:none;" onclick="finishOnboarding()">稍后再下载</button>
+          <button class="sys-btn sys-btn-accent" id="obBtnNext" onclick="obStepMove(1)">下一步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div class="settings-shell" id="mainShell">
+
+  <!-- Left Full-Height Translucent Sidebar -->
+  <aside class="sys-sidebar">
+    <!-- macOS Traffic Lights Zone -->
+    <div class="traffic-light-zone" data-tauri-drag-region></div>
+    <!-- Windows 11 Title Header -->
+    <div class="win-title-row" data-tauri-drag-region>
+      <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24" data-tauri-drag-region><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+      <span data-tauri-drag-region>口播练声室</span>
+    </div>
+
+    <!-- Top Account-style Style Maturity Card (Click avatar to customize) -->
+    <div class="profile-card" data-tab="style" onclick="switchTab('style')">
+      <span class="profile-avatar" title="点击更换自定义头像" onclick="event.stopPropagation();document.getElementById('avatarInput').click()">
+        <img id="sidebarAvatarImg" src="avatar.jpg" alt="头像" />
+        <span class="avatar-hover-mask">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+        </span>
       </span>
+      <input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="handleAvatarFile(this.files[0])" />
       <span style="min-width:0;">
-        <div class="profile-name">我的口播风格</div>
+        <div class="profile-name" id="sideProfileName">我的口播风格</div>
         <div class="profile-sub" id="sideProfileSub">L1 刚起步 · 0 字</div>
       </span>
-    </button>
+    </div>
 
     <nav class="sys-nav-list">
       <button class="sys-nav-item active" data-tab="train" onclick="switchTab('train')">
@@ -1324,6 +2012,71 @@
 
       <!-- VIEW 5: 通用 (Native System Settings Style) -->
       <section id="view-general" class="view">
+        <div class="group-header">个人资料</div>
+        <div class="sys-group">
+          <div class="sys-row">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="profile-avatar" style="width:44px;height:44px;" onclick="document.getElementById('avatarInput').click()" title="点击更换头像">
+                <img id="settingsAvatarImg" src="avatar.jpg" alt="头像" />
+                <span class="avatar-hover-mask">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+                </span>
+              </span>
+              <div class="row-info">
+                <span class="row-title">自定义头像</span>
+                <span class="row-sub">支持 JPG / PNG / WebP，自动居中裁切并存入本地数据库</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="sys-btn" onclick="document.getElementById('avatarInput').click()">更换头像</button>
+              <button class="sys-btn sys-btn-plain" id="btnResetAvatar" style="display:none;" onclick="resetAvatar()">恢复默认</button>
+            </div>
+          </div>
+
+          <div class="sys-row">
+            <div class="row-info">
+              <span class="row-title">显示名称</span>
+              <span class="row-sub">展示在左侧边栏头像旁</span>
+            </div>
+            <div style="width:220px;">
+              <input type="text" class="sys-input" id="setProfileName" placeholder="我的口播风格" />
+            </div>
+          </div>
+
+          <div class="sys-row">
+            <div class="row-info">
+              <span class="row-title">界面主题</span>
+              <span class="row-sub">实时联动原生窗口深浅外观</span>
+            </div>
+            <div class="sys-seg" id="generalThemeSeg">
+              <button type="button" data-theme-choice="system" onclick="applyThemeChoice('system')">跟随系统</button>
+              <button type="button" data-theme-choice="light" onclick="applyThemeChoice('light')">浅色</button>
+              <button type="button" data-theme-choice="dark" onclick="applyThemeChoice('dark')">深色</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-header">本地离线语音识别模型（纯 Rust · Whisper）</div>
+        <div class="sys-group" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+          <div class="asr-banner" id="genAsrBanner">
+            <span id="genAsrBannerText">正在扫描本地模型...</span>
+            <button class="sys-btn sys-btn-sm" onclick="refreshAsrModels(true)">重新扫描</button>
+          </div>
+          <div class="asr-dl-box" id="genAsrDlBox">
+            <div class="asr-dl-top">
+              <strong id="genAsrDlName">正在下载模型...</strong>
+              <button class="sys-btn sys-btn-plain sys-btn-sm" style="color:var(--sys-red);" onclick="cancelModelDownload()">取消</button>
+            </div>
+            <div class="asr-dl-track"><div class="asr-dl-fill" id="genAsrDlFill"></div></div>
+            <div class="asr-dl-meta">
+              <span id="genAsrDlPct">0%</span>
+              <span id="genAsrDlStats">准备连接镜像源...</span>
+            </div>
+          </div>
+          <div class="asr-list" id="genAsrList"></div>
+          <div style="font-size:11px;color:var(--label-3);user-select:text;" id="genAsrDirText"></div>
+        </div>
+
         <div class="group-header">训练与同步</div>
         <div class="sys-group">
           <div class="sys-row">
@@ -1355,6 +2108,14 @@
               <span class="row-title">风格档案保存路径</span>
             </div>
             <input type="text" class="sys-input" id="setExportPath" />
+          </div>
+
+          <div class="sys-row">
+            <div class="row-info">
+              <span class="row-title">本地 SQLite 数据库</span>
+              <span class="row-sub" id="dbPathText" style="user-select:text;">voice_style_studio.db</span>
+            </div>
+            <span class="tag-pill green">已启用</span>
           </div>
         </div>
 
@@ -1392,6 +2153,13 @@
           <div class="sys-row stack" id="updateNotesRow" style="display:none;">
             <span class="row-title">更新内容</span>
             <div id="updateNotesBody" style="font-size:12px;color:var(--label-2);white-space:pre-wrap;line-height:1.6;user-select:text;"></div>
+          </div>
+          <div class="sys-row">
+            <div class="row-info">
+              <span class="row-title">初次设置引导</span>
+              <span class="row-sub">重新打开引导页配置头像、主题与离线语音模型</span>
+            </div>
+            <button class="sys-btn" onclick="openOnboarding(0)">重新打开引导</button>
           </div>
         </div>
       </section>
@@ -1477,7 +2245,19 @@ const MAC_ACCENTS = {
   '6':  ['#ff2d55', 'rgba(255, 45, 85, 0.14)'],
 };
 
+function effectiveDarkMode() {
+  const mode = document.documentElement.dataset.theme || 'system';
+  if (mode === 'dark') return true;
+  if (mode === 'light') return false;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function syncOsDarkClass() {
+  document.documentElement.classList.toggle('os-dark', window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+
 async function syncSystemAppearance() {
+  syncOsDarkClass();
   try {
     const sys = await invoke('get_system_appearance');
     const root = document.documentElement;
@@ -1486,7 +2266,18 @@ async function syncSystemAppearance() {
     root.classList.toggle('reduce-transparency', !!sys.reduce_transparency);
     root.classList.toggle('increase-contrast', !!sys.increase_contrast);
 
-    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = effectiveDarkMode();
+    if (sys.platform === 'windows') {
+      if (sys.accent_hex) {
+        root.style.setProperty('--accent', sys.accent_hex);
+        root.style.setProperty('--accent-tint', `color-mix(in srgb, ${sys.accent_hex} 16%, transparent)`);
+      } else {
+        root.style.setProperty('--accent', isDark ? '#60cdff' : '#0067c0');
+        root.style.setProperty('--accent-tint', isDark ? 'rgba(96, 205, 255, 0.16)' : 'rgba(0, 103, 192, 0.12)');
+      }
+      return;
+    }
+
     const defaultBlue = isDark ? ['#0a84ff', 'rgba(10, 132, 255, 0.22)'] : ['#007aff', 'rgba(0, 122, 255, 0.14)'];
     const pair = (sys.accent_code !== null && sys.accent_code !== undefined && MAC_ACCENTS[String(sys.accent_code)])
       ? MAC_ACCENTS[String(sys.accent_code)]
@@ -1543,10 +2334,16 @@ const TAB_TITLES = {
 };
 
 const app = {
+  platform: 'macos',
   tab: 'train',
   draftTargetMin: 10,
   draftModelPreset: 'deepseek-flash',
-  settings: { target_minutes: 10, deepseek_model: 'deepseek-flash', deepseek_base_url: 'https://api.deepseek.com' },
+  settings: { target_minutes: 10, deepseek_model: 'deepseek-flash', deepseek_base_url: 'https://api.deepseek.com', profile_name: '我的口播风格', theme_mode: 'system', asr_model_path: '' },
+  customAvatar: '',
+  asr: { has_local_model: false, selected_model_path: '', models_dir: '', models: [] },
+  asrDlPoll: null,
+  obStep: 0,
+  onboardingOpen: false,
   audioPort: 0,
   mode: 'any',
   currentKind: '词',
@@ -1557,7 +2354,7 @@ const app = {
   trMode: 'segments',
   pollTimer: null,
   playbackRate: 1,
-  version: '1.0.0',
+  version: '1.2.0',
   latestUpdate: null,
 };
 
@@ -1623,16 +2420,18 @@ function switchTab(name) {
 }
 
 window.addEventListener('keydown', (e) => {
+  if (app.onboardingOpen) return;
   if (document.getElementById('alertMask').classList.contains('open')) {
     if (e.key === 'Escape') { e.preventDefault(); closeAlert(false); }
     if (e.key === 'Enter') { e.preventDefault(); closeAlert(true); }
     return;
   }
-  if (e.metaKey && e.key === ',') { e.preventDefault(); switchTab('ai'); return; }
-  if (e.metaKey && e.key === '1') { e.preventDefault(); switchTab('train'); return; }
-  if (e.metaKey && e.key === '2') { e.preventDefault(); switchTab('sessions'); return; }
-  if (e.metaKey && e.key === '3') { e.preventDefault(); switchTab('style'); return; }
-  if (e.metaKey && e.key.toLowerCase() === 'r' && app.tab === 'train' && !rec.recording) {
+  const mod = app.platform === 'macos' ? e.metaKey : e.ctrlKey;
+  if (mod && e.key === ',') { e.preventDefault(); switchTab('ai'); return; }
+  if (mod && e.key === '1') { e.preventDefault(); switchTab('train'); return; }
+  if (mod && e.key === '2') { e.preventDefault(); switchTab('sessions'); return; }
+  if (mod && e.key === '3') { e.preventDefault(); switchTab('style'); return; }
+  if (mod && e.key.toLowerCase() === 'r' && app.tab === 'train' && !rec.recording) {
     e.preventDefault();
     generateNewTopic();
     return;
@@ -1739,7 +2538,7 @@ function drawIdleWave() {
   const c = document.getElementById('waveCanvas');
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, c.width, c.height);
-  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = effectiveDarkMode();
   ctx.fillStyle = isDark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)';
   const count = 52; const gap = 5;
   const bw = (c.width - gap * (count - 1)) / count;
@@ -1903,15 +2702,73 @@ async function finishRec() {
   rec.mr.stop();
 }
 
+/* Pure-Browser 16kHz Mono PCM16 WAV Encoder (zero ffmpeg required by Rust whisper-rs) */
+async function encodeWav16k(blob) {
+  const arrBuf = await blob.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC();
+  try {
+    const decoded = await ctx.decodeAudioData(arrBuf.slice(0));
+    const targetRate = 16000;
+    const frameCount = Math.max(1, Math.ceil(decoded.duration * targetRate));
+    const offline = new OfflineAudioContext(1, frameCount, targetRate);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+    src.connect(offline.destination);
+    src.start(0);
+    const rendered = await offline.startRendering();
+    const samples = rendered.getChannelData(0);
+
+    const dataLen = samples.length * 2;
+    const wavBuf = new ArrayBuffer(44 + dataLen);
+    const view = new DataView(wavBuf);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + dataLen, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, 1, true); // Mono
+    view.setUint32(24, targetRate, true);
+    view.setUint32(28, targetRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, dataLen, true);
+
+    let offset = 44;
+    for (let i = 0; i < samples.length; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      offset += 2;
+    }
+    return { blob: new Blob([wavBuf], { type: 'audio/wav' }), duration: decoded.duration };
+  } finally {
+    ctx.close().catch(() => {});
+  }
+}
+
 async function submitBlob(blob, ext, duration, draftId = null) {
   try {
-    const b64 = await blobToBase64(blob);
+    let finalBlob = blob;
+    let finalExt = ext;
+    let finalDuration = duration || 0;
+    try {
+      const converted = await encodeWav16k(blob);
+      finalBlob = converted.blob;
+      finalExt = 'wav';
+      if (!finalDuration && converted.duration) finalDuration = Math.round(converted.duration);
+    } catch (_) {
+      // Fallback to raw audio bytes if Web Audio cannot decode this container
+    }
+    const b64 = await blobToBase64(finalBlob);
     const meta = await invoke('submit_recording', {
       topicTitle: document.getElementById('topicTitleInput').value.trim() || '自由表达',
       category: app.currentKind || '表达',
-      durationSeconds: duration || 0, ext, draftId, audioBase64: b64,
+      durationSeconds: finalDuration, ext: finalExt, draftId, audioBase64: b64,
     });
-    toast('已保存，本机 Whisper 正在离线转写...');
+    toast('已保存，本机纯 Rust Whisper 正在离线转写...');
     app.activeSessionId = meta.id;
     await loadDrafts();
     switchTab('sessions');
@@ -2034,7 +2891,7 @@ function renderDetail() {
   const qset = new Set((s.quotes || []).map(q => q.text));
   let body = '';
   if (['queued', 'converting', 'transcribing'].includes(s.status)) {
-    body = `<div style="margin:auto;text-align:center;padding:44px 20px;"><div style="font-size:14px;font-weight:600;">本机 Whisper Large-v3-Turbo 正在转写...</div><div style="font-size:12px;color:var(--label-2);margin-top:6px;">完成后会自动刷新并同步你的口播风格档案</div></div>`;
+    body = `<div style="margin:auto;text-align:center;padding:44px 20px;"><div style="font-size:14px;font-weight:600;">本机纯 Rust Whisper 正在离线转写...</div><div style="font-size:12px;color:var(--label-2);margin-top:6px;">完成后会自动刷新并同步你的口播风格档案</div></div>`;
   } else if (s.status === 'error') {
     body = `<div style="padding:14px;background:var(--sys-red-tint);color:var(--sys-red);border-radius:10px;font-size:12px;"><div>${esc(s.error)}</div><button class="sys-btn sys-btn-accent sys-btn-sm" style="margin-top:10px;" onclick="retryTranscribe('${s.id}')">重试转写</button></div>`;
   } else if (app.trMode === 'segments' && Array.isArray(s.segments) && s.segments.length) {
@@ -2182,6 +3039,331 @@ function toggleKeyVisibility() {
   input.type = input.type === 'password' ? 'text' : 'password';
 }
 
+function applyAvatarUI() {
+  const src = app.customAvatar || 'avatar.jpg';
+  const sideImg = document.getElementById('sidebarAvatarImg');
+  const setImg = document.getElementById('settingsAvatarImg');
+  const obImg = document.getElementById('obAvatarImg');
+  const resetBtn = document.getElementById('btnResetAvatar');
+  const obResetBtn = document.getElementById('obBtnResetAvatar');
+  if (sideImg) sideImg.src = src;
+  if (setImg) setImg.src = src;
+  if (obImg) obImg.src = src;
+  if (resetBtn) resetBtn.style.display = app.customAvatar ? 'inline-flex' : 'none';
+  if (obResetBtn) obResetBtn.style.display = app.customAvatar ? 'inline-flex' : 'none';
+}
+
+/* ==================== THEME & ONBOARDING WIZARD ==================== */
+function syncThemeButtons(mode) {
+  document.documentElement.dataset.theme = mode || 'system';
+  document.querySelectorAll('[data-theme-choice]').forEach(el => {
+    el.classList.toggle('active', el.dataset.themeChoice === (mode || 'system'));
+  });
+}
+
+async function applyThemeChoice(mode, persist = true) {
+  const clean = ['light', 'dark'].includes(mode) ? mode : 'system';
+  syncThemeButtons(clean);
+  if (app.settings) app.settings.theme_mode = clean;
+  await syncSystemAppearance();
+  if (!rec.recording) drawIdleWave();
+  if (persist) {
+    try {
+      app.settings = await invoke('set_theme_mode', { themeMode: clean });
+    } catch (e) {
+      toast('切换主题失败：' + e);
+    }
+  }
+}
+
+function fmtBytes(b) {
+  if (!b || b <= 0) return '0 MB';
+  const mb = b / (1024 * 1024);
+  return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(1)} MB`;
+}
+
+function renderAsrTarget(prefix) {
+  const data = app.asr || { has_local_model: false, selected_model_path: '', models: [] };
+  const banner = document.getElementById(prefix + 'AsrBanner');
+  const bannerText = document.getElementById(prefix + 'AsrBannerText');
+  const list = document.getElementById(prefix + 'AsrList');
+  if (!banner || !list) return;
+
+  if (data.has_local_model) {
+    banner.className = 'asr-banner ok';
+    const selItem = (data.models || []).find(m => m.local_path === data.selected_model_path);
+    bannerText.textContent = `已检测到本机离线模型：${selItem ? selItem.name : '就绪'}`;
+  } else {
+    banner.className = 'asr-banner warn';
+    bannerText.textContent = '未在本机检测到离线语音模型，推荐一键下载下方模型';
+  }
+
+  list.innerHTML = (data.models || []).map(m => {
+    const isSel = m.installed && m.local_path === data.selected_model_path;
+    const badge = m.installed
+      ? `<span class="tag-pill green">${isSel ? '当前使用' : '本机已有'}</span>`
+      : (m.recommended ? `<span class="tag-pill">推荐</span>` : `<span class="tag-pill neutral">${esc(m.size_label)}</span>`);
+    const action = m.installed
+      ? (isSel
+          ? `<button class="sys-btn sys-btn-sm" disabled>已启用</button>`
+          : `<button class="sys-btn sys-btn-sm" onclick="selectAsrModel('${esc(m.local_path).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">使用此模型</button>`)
+      : `<button class="sys-btn sys-btn-accent sys-btn-sm" onclick="startModelDownload('${esc(m.id)}')">下载 (${esc(m.size_label)})</button>`;
+    return `
+      <div class="asr-item ${isSel ? 'selected' : ''}">
+        <div class="asr-item-info">
+          <div class="asr-item-head">
+            <span class="asr-item-name">${esc(m.name)}</span>
+            ${badge}
+          </div>
+          <div class="asr-item-desc">${esc(m.desc)}</div>
+        </div>
+        <div style="flex-shrink:0;">${action}</div>
+      </div>
+    `;
+  }).join('');
+
+  if (prefix === 'gen') {
+    const dirEl = document.getElementById('genAsrDirText');
+    if (dirEl && data.models_dir) dirEl.textContent = `模型目录：${data.models_dir}`;
+  }
+}
+
+function renderAsrLists() {
+  renderAsrTarget('ob');
+  renderAsrTarget('gen');
+  updateObFooterButtons();
+}
+
+async function refreshAsrModels(showToast = false) {
+  try {
+    app.asr = await invoke('scan_asr_models');
+    if (app.asr.selected_model_path && app.settings) {
+      app.settings.asr_model_path = app.asr.selected_model_path;
+    }
+    renderAsrLists();
+    if (showToast) {
+      toast(app.asr.has_local_model ? '已扫描并定位到本机离线模型' : '未在本机发现现成模型，可一键下载');
+    }
+  } catch (e) {
+    if (showToast) toast('扫描失败：' + e);
+  }
+}
+
+async function selectAsrModel(modelPath) {
+  try {
+    app.asr = await invoke('select_asr_model', { modelPath });
+    if (app.settings) app.settings.asr_model_path = app.asr.selected_model_path || modelPath;
+    renderAsrLists();
+    toast('已切换本地语音识别模型');
+  } catch (e) {
+    toast('切换失败：' + e);
+  }
+}
+
+function updateDlBox(prefix, p) {
+  const box = document.getElementById(prefix + 'AsrDlBox');
+  if (!box) return;
+  if (!p || (!p.active && p.stage !== 'error')) {
+    box.classList.remove('show');
+    return;
+  }
+  box.classList.add('show');
+  const nameEl = document.getElementById(prefix + 'AsrDlName');
+  const fillEl = document.getElementById(prefix + 'AsrDlFill');
+  const pctEl = document.getElementById(prefix + 'AsrDlPct');
+  const statsEl = document.getElementById(prefix + 'AsrDlStats');
+  if (p.stage === 'error') {
+    nameEl.textContent = `下载失败：${p.filename || ''}`;
+    fillEl.style.width = '0%';
+    pctEl.textContent = '失败';
+    statsEl.textContent = p.error || '请检查网络后重试';
+    return;
+  }
+  nameEl.textContent = p.stage === 'connecting' ? `正在连接下载源：${p.filename}` : `正在下载 ${p.filename}`;
+  fillEl.style.width = `${Math.max(2, p.percent || 0)}%`;
+  pctEl.textContent = `${(p.percent || 0).toFixed(1)}%`;
+  const speed = p.speed_bps > 0 ? `${fmtBytes(p.speed_bps)}/s` : '测速中...';
+  const prog = p.total_bytes > 0 ? `${fmtBytes(p.downloaded_bytes)} / ${fmtBytes(p.total_bytes)}` : fmtBytes(p.downloaded_bytes);
+  statsEl.textContent = `${prog} · ${speed}`;
+}
+
+async function startModelDownload(modelId) {
+  try {
+    await invoke('download_asr_model', { modelId });
+    toast('开始后台下载本地离线模型...');
+    startAsrDownloadPolling();
+  } catch (e) {
+    toast(String(e));
+  }
+}
+
+async function cancelModelDownload() {
+  try {
+    await invoke('cancel_asr_download');
+    toast('已取消下载');
+  } catch (_) {}
+}
+
+function startAsrDownloadPolling() {
+  clearInterval(app.asrDlPoll);
+  const tick = async () => {
+    try {
+      const p = await invoke('get_asr_download_status');
+      updateDlBox('ob', p);
+      updateDlBox('gen', p);
+      if (!p.active) {
+        clearInterval(app.asrDlPoll);
+        app.asrDlPoll = null;
+        if (p.stage === 'done') {
+          toast(`模型 ${p.filename} 下载完成并已自动启用`);
+          await refreshAsrModels(false);
+        } else if (p.stage === 'error') {
+          toast('模型下载失败：' + (p.error || '网络异常'));
+        }
+      }
+    } catch (_) {
+      clearInterval(app.asrDlPoll);
+      app.asrDlPoll = null;
+    }
+  };
+  tick();
+  app.asrDlPoll = setInterval(tick, 350);
+}
+
+function updateObFooterButtons() {
+  const prev = document.getElementById('obBtnPrev');
+  const next = document.getElementById('obBtnNext');
+  const skip = document.getElementById('obBtnSkip');
+  if (!prev || !next || !skip) return;
+  prev.style.visibility = app.obStep === 0 ? 'hidden' : 'visible';
+  if (app.obStep < 2) {
+    next.textContent = '下一步';
+    skip.style.display = 'none';
+  } else {
+    next.textContent = '进入口播练声室';
+    skip.style.display = (app.asr && app.asr.has_local_model) ? 'none' : 'inline-flex';
+  }
+}
+
+function renderObStep(dir = 1) {
+  for (let i = 0; i < 3; i++) {
+    const el = document.getElementById('obStep' + i);
+    if (!el) continue;
+    el.classList.remove('active', 'dir-back');
+    if (i === app.obStep) {
+      el.classList.add('active');
+      if (dir < 0) el.classList.add('dir-back');
+    }
+  }
+  document.querySelectorAll('#obDots .ob-dot').forEach((d, idx) => {
+    d.classList.toggle('active', idx === app.obStep);
+    d.classList.toggle('done', idx < app.obStep);
+  });
+  updateObFooterButtons();
+  if (app.obStep === 2) refreshAsrModels(false);
+}
+
+function openOnboarding(step = 0) {
+  app.onboardingOpen = true;
+  app.obStep = step;
+  const pn = document.getElementById('obProfileName');
+  if (pn) pn.value = (app.settings?.profile_name || '我的口播风格').trim();
+  applyAvatarUI();
+  syncThemeButtons(app.settings?.theme_mode || 'system');
+
+  const layer = document.getElementById('onboardingLayer');
+  const shell = document.getElementById('mainShell');
+  layer.classList.remove('leaving');
+  layer.classList.add('open');
+  shell.classList.add('under-onboarding');
+  renderObStep(1);
+}
+
+function obStepMove(delta) {
+  if (app.obStep === 0 && delta > 0) {
+    const nameVal = (document.getElementById('obProfileName')?.value || '').trim() || '我的口播风格';
+    app.settings.profile_name = nameVal;
+    const setPn = document.getElementById('setProfileName');
+    const sidePn = document.getElementById('sideProfileName');
+    if (setPn) setPn.value = nameVal;
+    if (sidePn) sidePn.textContent = nameVal;
+  }
+  if (app.obStep === 2 && delta > 0) {
+    finishOnboarding();
+    return;
+  }
+  app.obStep = Math.max(0, Math.min(2, app.obStep + delta));
+  renderObStep(delta);
+}
+
+async function finishOnboarding() {
+  const nameVal = (document.getElementById('obProfileName')?.value || '').trim() || app.settings.profile_name || '我的口播风格';
+  app.settings.profile_name = nameVal;
+  const setPn = document.getElementById('setProfileName');
+  const sidePn = document.getElementById('sideProfileName');
+  if (setPn) setPn.value = nameVal;
+  if (sidePn) sidePn.textContent = nameVal;
+
+  try {
+    await invoke('save_settings', { settings: app.settings });
+    await invoke('complete_onboarding');
+  } catch (_) {}
+
+  const layer = document.getElementById('onboardingLayer');
+  const shell = document.getElementById('mainShell');
+  layer.classList.add('leaving');
+  requestAnimationFrame(() => {
+    shell.classList.remove('under-onboarding');
+  });
+  setTimeout(() => {
+    layer.classList.remove('open', 'leaving');
+    app.onboardingOpen = false;
+    drawIdleWave();
+  }, 480);
+}
+
+function handleAvatarFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = async () => {
+      // Center-crop to crisp 256x256 square JPEG for fast SQLite storage
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.90);
+      try {
+        await invoke('set_custom_avatar', { dataUrl });
+        app.customAvatar = dataUrl;
+        applyAvatarUI();
+        toast('头像已更新并保存到本地数据库');
+      } catch (e) {
+        toast('更新头像失败：' + e);
+      }
+    };
+    img.onerror = () => toast('无法读取该图片，请换一张 JPG / PNG 图片');
+    img.src = String(reader.result || '');
+  };
+  reader.readAsDataURL(file);
+  document.getElementById('avatarInput').value = '';
+}
+
+async function resetAvatar() {
+  try {
+    await invoke('reset_custom_avatar');
+    app.customAvatar = '';
+    applyAvatarUI();
+    toast('已恢复默认头像');
+  } catch (e) { toast('恢复失败：' + e); }
+}
+
 function populateSettingsUI() {
   const s = app.settings;
   document.getElementById('setApiKey').value = s.deepseek_api_key || '';
@@ -2190,6 +3372,11 @@ function populateSettingsUI() {
   document.getElementById('setInitialPrompt').value = s.initial_prompt || '';
   document.getElementById('setExportPath').value = s.rule_export_path || '';
   document.getElementById('setAutoSync').checked = !!s.auto_sync_rule_file;
+  const pname = (s.profile_name || '我的口播风格').trim();
+  const pnInput = document.getElementById('setProfileName');
+  const pnSide = document.getElementById('sideProfileName');
+  if (pnInput) pnInput.value = pname;
+  if (pnSide) pnSide.textContent = pname;
 
   const mins = [5, 10, 15, 20].includes(s.target_minutes) ? s.target_minutes : 10;
   app.draftTargetMin = mins;
@@ -2200,11 +3387,15 @@ function populateSettingsUI() {
   if (m === 'deepseek-flash' || m === 'deepseek-chat') selectModelPreset(m);
   else selectModelPreset('custom');
 
+  applyAvatarUI();
+  syncThemeButtons(s.theme_mode || 'system');
+  renderAsrLists();
   syncSystemAppearance();
 }
 
 async function saveSettingsNow(msg = '设置已保存') {
   const model = (app.draftModelPreset === 'custom' ? document.getElementById('setModel').value.trim() : app.draftModelPreset) || 'deepseek-flash';
+  const pname = (document.getElementById('setProfileName')?.value || '').trim() || '我的口播风格';
   const next = {
     deepseek_api_key: document.getElementById('setApiKey').value.trim(),
     deepseek_model: model,
@@ -2214,9 +3405,14 @@ async function saveSettingsNow(msg = '设置已保存') {
     initial_prompt: document.getElementById('setInitialPrompt').value,
     rule_export_path: document.getElementById('setExportPath').value.trim(),
     auto_sync_rule_file: document.getElementById('setAutoSync').checked,
+    profile_name: pname,
+    theme_mode: app.settings.theme_mode || 'system',
+    asr_model_path: app.settings.asr_model_path || '',
   };
   try {
     app.settings = await invoke('save_settings', { settings: next });
+    const pnSide = document.getElementById('sideProfileName');
+    if (pnSide) pnSide.textContent = app.settings.profile_name || '我的口播风格';
     updateTimer();
     toast(msg);
   } catch (e) { toast('保存失败：' + e); }
@@ -2299,17 +3495,30 @@ async function openUpdateDownload() {
 
 /* ==================== INIT ==================== */
 (async function init() {
+  syncOsDarkClass();
   drawIdleWave();
-  await syncSystemAppearance();
   try {
     const boot = await invoke('get_bootstrap');
-    app.version = boot.version || '1.0.0';
+    app.platform = boot.platform || 'macos';
+    document.documentElement.classList.add(`platform-${app.platform}`);
+    app.version = boot.version || '1.2.0';
+    app.customAvatar = boot.custom_avatar || '';
+    app.asr = boot.asr || { has_local_model: false, selected_model_path: '', models_dir: '', models: [] };
     const verEl = document.getElementById('appVersionText');
     if (verEl) verEl.textContent = `v${app.version}`;
+    const dbEl = document.getElementById('dbPathText');
+    if (dbEl && boot.db_path) dbEl.textContent = boot.db_path;
     app.settings = boot.settings;
     app.audioPort = boot.audio_port;
+    syncThemeButtons(app.settings.theme_mode || 'system');
+    await syncSystemAppearance();
     populateSettingsUI();
     updateTimer();
+
+    if (!boot.onboarding_completed) {
+      openOnboarding(0);
+    }
+
     await Promise.all([generateNewTopic(true), loadDrafts(), loadSessions(), refreshSidebarStats()]);
     setTimeout(() => checkUpdates(true), 2500);
   } catch (e) { toast('初始化失败：' + e); }
