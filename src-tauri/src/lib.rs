@@ -12,6 +12,7 @@ use recorder::NativeRecorder;
 use updater::UpdateManager;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::fs;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -29,6 +30,16 @@ use std::os::windows::process::CommandExt;
 
 const GITHUB_REPO: &str = "zkassing/voice-style-studio";
 
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ProviderConfig {
+    #[serde(default)]
+    pub api_key: String,
+    #[serde(default)]
+    pub base_url: String,
+    #[serde(default)]
+    pub model: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Settings {
     pub target_minutes: u32,
@@ -38,6 +49,10 @@ pub struct Settings {
     pub deepseek_api_key: String,
     pub deepseek_base_url: String,
     pub deepseek_model: String,
+    #[serde(default = "default_api_provider")]
+    pub api_provider: String, // "deepseek" | "openai" | "qwen" | "moonshot" | "zhipu" | "siliconflow" | "custom"
+    #[serde(default)]
+    pub provider_configs: HashMap<String, ProviderConfig>,
     pub rule_export_path: String,
     #[serde(default = "default_profile_name")]
     pub profile_name: String,
@@ -47,6 +62,22 @@ pub struct Settings {
     pub training_scene: String, // "general" | "student" | "workplace" | "creator"
     #[serde(default)]
     pub asr_model_path: String,
+}
+
+fn default_api_provider() -> String {
+    "deepseek".to_string()
+}
+
+fn provider_official_base(provider: &str) -> Option<&'static str> {
+    match provider {
+        "deepseek" => Some("https://api.deepseek.com"),
+        "openai" => Some("https://api.openai.com/v1"),
+        "qwen" => Some("https://dashscope.aliyuncs.com/compatible-mode/v1"),
+        "moonshot" => Some("https://api.moonshot.cn/v1"),
+        "zhipu" => Some("https://open.bigmodel.cn/api/paas/v4"),
+        "siliconflow" => Some("https://api.siliconflow.cn/v1"),
+        _ => None,
+    }
 }
 
 fn default_profile_name() -> String {
@@ -70,7 +101,9 @@ impl Default for Settings {
             custom_notes: String::new(),
             deepseek_api_key: std::env::var("DEEPSEEK_API_KEY").unwrap_or_default(),
             deepseek_base_url: "https://api.deepseek.com".to_string(),
-            deepseek_model: "deepseek-flash".to_string(),
+            deepseek_model: "deepseek-chat".to_string(),
+            api_provider: default_api_provider(),
+            provider_configs: HashMap::new(),
             rule_export_path: default_rule_export_path(),
             profile_name: default_profile_name(),
             theme_mode: default_theme_mode(),
@@ -271,7 +304,24 @@ fn load_settings_inner(db: &Database) -> Settings {
                 s.deepseek_base_url = "https://api.deepseek.com".to_string();
             }
             if s.deepseek_model.trim().is_empty() {
-                s.deepseek_model = "deepseek-flash".to_string();
+                s.deepseek_model = "deepseek-chat".to_string();
+            }
+            if !matches!(
+                s.api_provider.as_str(),
+                "deepseek" | "openai" | "qwen" | "moonshot" | "zhipu" | "siliconflow" | "custom"
+            ) {
+                s.api_provider = "deepseek".to_string();
+            }
+            // Migrate legacy single-provider settings into provider_configs seamlessly
+            if s.provider_configs.is_empty() && !s.deepseek_api_key.trim().is_empty() {
+                s.provider_configs.insert(
+                    s.api_provider.clone(),
+                    ProviderConfig {
+                        api_key: s.deepseek_api_key.clone(),
+                        base_url: s.deepseek_base_url.clone(),
+                        model: s.deepseek_model.clone(),
+                    },
+                );
             }
             if s.rule_export_path.trim().is_empty() {
                 s.rule_export_path = default_rule_export_path();
@@ -439,14 +489,31 @@ fn spawn_transcription(data_dir: PathBuf, db: Arc<Database>, session_id: String)
 
 /* ==================== DEEPSEEK & UPDATES ==================== */
 
+fn has_version_suffix(url: &str) -> bool {
+    let b = url.trim().trim_end_matches('/');
+    ["/v1", "/v2", "/v3", "/v4", "/v1beta", "/openai"].iter().any(|s| b.ends_with(s))
+}
+
 fn build_chat_endpoint(base_url: &str) -> String {
     let b = base_url.trim().trim_end_matches('/');
     if b.ends_with("/chat/completions") {
         b.to_string()
-    } else if b.ends_with("/v1") {
+    } else if has_version_suffix(b) {
         format!("{b}/chat/completions")
     } else {
         format!("{b}/v1/chat/completions")
+    }
+}
+
+fn build_models_endpoint(base_url: &str) -> String {
+    let b = base_url.trim().trim_end_matches('/');
+    let root = b.strip_suffix("/chat/completions").unwrap_or(b).trim_end_matches('/');
+    if root.ends_with("/models") {
+        root.to_string()
+    } else if has_version_suffix(root) {
+        format!("{root}/models")
+    } else {
+        format!("{root}/v1/models")
     }
 }
 
@@ -471,7 +538,7 @@ async fn call_deepseek(
     temperature: f64,
 ) -> Result<String, String> {
     if settings.deepseek_api_key.trim().is_empty() {
-        return Err("尚未配置 DeepSeek API Key".to_string());
+        return Err("尚未配置 AI 服务 API Key，请先在左侧「AI 配置」中填写".to_string());
     }
     let url = build_chat_endpoint(&settings.deepseek_base_url);
     let client = reqwest::Client::builder()
@@ -494,7 +561,7 @@ async fn call_deepseek(
         .json(&payload)
         .send()
         .await
-        .map_err(|e| format!("请求 DeepSeek 失败: {e}"))?;
+        .map_err(|e| format!("请求 AI 服务失败: {e}"))?;
 
     let status = resp.status();
     let text = resp.text().await.map_err(|e| e.to_string())?;
@@ -517,7 +584,7 @@ async fn call_deepseek(
                 .json(&fallback_payload)
                 .send()
                 .await
-                .map_err(|e| format!("回退 deepseek-chat 请求失败: {e}"))?;
+                .map_err(|e| format!("请求失败: {e}"))?;
             let fb_status = fb_resp.status();
             let fb_text = fb_resp.text().await.map_err(|e| e.to_string())?;
             if fb_status.is_success() {
@@ -525,17 +592,17 @@ async fn call_deepseek(
                 return v["choices"][0]["message"]["content"]
                     .as_str()
                     .map(|s| s.to_string())
-                    .ok_or_else(|| "DeepSeek 返回内容为空".to_string());
+                    .ok_or_else(|| "AI 服务返回内容为空".to_string());
             }
         }
-        return Err(format!("DeepSeek 接口返回 {status}: {}", text.chars().take(240).collect::<String>()));
+        return Err(format!("AI 接口返回 {status}: {}", text.chars().take(240).collect::<String>()));
     }
 
     let v: Value = serde_json::from_str(&text).map_err(|e| format!("解析响应失败: {e}"))?;
     v["choices"][0]["message"]["content"]
         .as_str()
         .map(|s| s.to_string())
-        .ok_or_else(|| "DeepSeek 返回内容为空".to_string())
+        .ok_or_else(|| "AI 服务返回内容为空".to_string())
 }
 
 fn parse_semver(tag: &str) -> (u64, u64, u64) {
@@ -1056,6 +1123,82 @@ fn set_custom_avatar(state: State<AppState>, data_url: String) -> Result<Value, 
 fn reset_custom_avatar(state: State<AppState>) -> Result<Value, String> {
     state.db.delete_kv("custom_avatar")?;
     Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+async fn fetch_provider_models(
+    provider: String,
+    api_key: String,
+    base_url: String,
+) -> Result<Value, String> {
+    let key = api_key.trim();
+    if key.is_empty() {
+        return Err("请先填入 API Key，再获取官方模型列表".to_string());
+    }
+    let effective_base = if provider == "custom" {
+        base_url.trim().to_string()
+    } else {
+        provider_official_base(&provider)
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| base_url.trim().to_string())
+    };
+    if effective_base.is_empty() {
+        return Err("请先填写 API Base URL".to_string());
+    }
+
+    let url = build_models_endpoint(&effective_base);
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(20))
+        .build()
+        .map_err(|e| e.to_string())?;
+
+    let resp = client
+        .get(&url)
+        .bearer_auth(key)
+        .header("Accept", "application/json")
+        .send()
+        .await
+        .map_err(|e| format!("获取模型列表失败: {e}"))?;
+
+    let status = resp.status();
+    let text = resp.text().await.map_err(|e| e.to_string())?;
+    if !status.is_success() {
+        return Err(format!(
+            "官方接口返回 {status}，请确认 API Key 是否有效（{}）",
+            text.chars().take(160).collect::<String>()
+        ));
+    }
+
+    let v: Value = serde_json::from_str(&text).map_err(|e| format!("解析模型列表失败: {e}"))?;
+    let mut models: Vec<String> = v["data"]
+        .as_array()
+        .or_else(|| v["models"].as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|item| {
+                    item["id"]
+                        .as_str()
+                        .or_else(|| item["name"].as_str())
+                        .or_else(|| item.as_str())
+                        .map(|s| s.trim().to_string())
+                })
+                .filter(|s| !s.is_empty())
+                .collect()
+        })
+        .unwrap_or_default();
+
+    models.sort();
+    models.dedup();
+
+    if models.is_empty() {
+        return Err("接口返回成功，但未解析到可用模型列表".to_string());
+    }
+
+    Ok(json!({
+        "ok": true,
+        "provider": provider,
+        "models": models,
+    }))
 }
 
 #[tauri::command]
@@ -1931,6 +2074,7 @@ pub fn run() {
             save_settings,
             set_custom_avatar,
             reset_custom_avatar,
+            fetch_provider_models,
             test_deepseek,
             generate_topic,
             save_draft,
