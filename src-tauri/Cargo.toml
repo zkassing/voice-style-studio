@@ -1,6 +1,6 @@
 [package]
 name = "voice-style-studio"
-version = "1.6.0"
+version = "1.7.0"
 description = "开口练 - 跨平台个人口才与表达训练桌面软件"
 edition = "2021"
 rust-version = "1.90"

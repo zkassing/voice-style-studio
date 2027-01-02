@@ -2,12 +2,14 @@ mod analyzer;
 mod asr;
 mod db;
 mod recorder;
+mod updater;
 
 use asr::DownloadManager;
 use base64::Engine;
 use chrono::Local;
 use db::{Database, DraftRecord, QuoteItem, SessionRecord};
 use recorder::NativeRecorder;
+use updater::UpdateManager;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::fs;
@@ -108,6 +110,7 @@ pub struct AppState {
     pub data_dir: PathBuf,
     pub db: Arc<Database>,
     pub downloader: Arc<DownloadManager>,
+    pub updater: Arc<UpdateManager>,
     pub recorder: Arc<NativeRecorder>,
     pub audio_port: u16,
 }
@@ -1146,6 +1149,38 @@ async fn check_for_updates() -> Result<Value, String> {
 }
 
 #[tauri::command]
+fn start_in_app_update(
+    app_handle: tauri::AppHandle,
+    state: State<AppState>,
+    version: String,
+    download_url: String,
+) -> Result<Value, String> {
+    if state.updater.snapshot().active {
+        return Err("正在下载更新中，请稍候".to_string());
+    }
+    if download_url.trim().is_empty() {
+        return Err("当前版本尚未构建完成对应的安装包，请稍后再试".to_string());
+    }
+    let data_dir = state.data_dir.clone();
+    let mgr = Arc::clone(&state.updater);
+    tauri::async_runtime::spawn(async move {
+        updater::download_and_install(app_handle, data_dir, version, download_url, mgr).await;
+    });
+    Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+fn get_update_progress(state: State<AppState>) -> updater::UpdateProgress {
+    state.updater.snapshot()
+}
+
+#[tauri::command]
+fn cancel_in_app_update(state: State<AppState>) -> Result<(), String> {
+    state.updater.cancel();
+    Ok(())
+}
+
+#[tauri::command]
 fn open_external_url(url: String) -> Result<(), String> {
     let trimmed = url.trim();
     if !trimmed.starts_with("https://") {
@@ -1770,6 +1805,7 @@ pub fn run() {
 
     let db = Arc::new(Database::open(&data_dir).expect("failed to open sqlite database"));
     let downloader = Arc::new(DownloadManager::new());
+    let updater = Arc::new(UpdateManager::new());
     let recorder = Arc::new(NativeRecorder::new());
 
     let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
@@ -1787,6 +1823,7 @@ pub fn run() {
                 data_dir,
                 db,
                 downloader,
+                updater,
                 recorder,
                 audio_port,
             });
@@ -1887,6 +1924,9 @@ pub fn run() {
             window_toggle_maximize,
             window_close,
             check_for_updates,
+            start_in_app_update,
+            get_update_progress,
+            cancel_in_app_update,
             open_external_url,
             save_settings,
             set_custom_avatar,
