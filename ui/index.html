@@ -1599,19 +1599,9 @@
       transform: translateY(-1px);
     }
     .session-row.active {
-      background: color-mix(in srgb, var(--accent) 7%, var(--group-bg));
-      border-color: var(--accent);
-      box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 12%, transparent);
-    }
-    .session-row.active::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 12px;
-      bottom: 12px;
-      width: 3px;
-      border-radius: 0 3px 3px 0;
-      background: var(--accent);
+      background: color-mix(in srgb, var(--accent) 8%, var(--group-bg));
+      border-color: color-mix(in srgb, var(--accent) 72%, transparent);
+      box-shadow: 0 1px 6px color-mix(in srgb, var(--accent) 12%, transparent);
     }
     .session-row-title {
       font-size: 13px;
@@ -2733,6 +2723,7 @@ const invoke = (cmd, args = {}) => {
 
 window.addEventListener('error', (e) => { if (e?.message) toast('提示：' + e.message); });
 window.addEventListener('unhandledrejection', (e) => { if (e?.reason) toast('失败：' + (e.reason.message || e.reason)); });
+document.addEventListener('contextmenu', (e) => { e.preventDefault(); });
 
 document.addEventListener('pointermove', (e) => {
   const el = e.target.closest?.('.liquid-glass');
