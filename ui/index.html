@@ -2450,15 +2450,20 @@
         </div>
       </section>
 
-      <!-- VIEW 4: AI 服务 (Multi-Provider + Official Model Fetch + Full Custom) -->
+      <!-- VIEW 4: AI 服务 (Single Grouped Card: Provider Select + Key + Model) -->
       <section id="view-ai" class="view">
-        <div class="group-header">选择 API 服务商</div>
+        <div class="group-header">API 服务配置</div>
         <div class="sys-group">
-          <div class="provider-grid" id="providerGrid"></div>
-        </div>
+          <div class="sys-row">
+            <div class="row-info">
+              <span class="row-title">服务商</span>
+              <span class="row-sub" id="providerRowSub">选择内置服务商或切换为完全自定义接口</span>
+            </div>
+            <div style="width:310px;max-width:100%;">
+              <select class="sys-input" id="setProviderSelect" onchange="selectApiProvider(this.value)"></select>
+            </div>
+          </div>
 
-        <div class="group-header" id="providerConfigHeader">DeepSeek 配置</div>
-        <div class="sys-group">
           <div class="sys-row" id="customBaseUrlRow" style="display:none;">
             <div class="row-info">
               <span class="row-title">API Base URL</span>
@@ -4099,14 +4104,15 @@ function stashCurrentProviderDraft() {
 }
 
 function renderProviderGrid() {
-  const grid = document.getElementById('providerGrid');
-  if (!grid) return;
+  const sel = document.getElementById('setProviderSelect');
+  if (!sel) return;
   const cfgs = app.settings.provider_configs || {};
-  grid.innerHTML = AI_PROVIDERS.map(p => {
-    const active = p.id === app.activeProvider;
+  sel.innerHTML = AI_PROVIDERS.map(p => {
     const hasKey = !!(cfgs[p.id]?.api_key?.trim() || (p.id === (app.settings.api_provider || 'deepseek') && app.settings.deepseek_api_key?.trim()));
-    return `<button type="button" class="provider-pill ${active ? 'active' : ''} ${hasKey ? 'configured' : ''}" onclick="selectApiProvider('${p.id}')"><span class="p-dot"></span><span>${esc(p.name)}</span></button>`;
+    const suffix = hasKey ? '（已配置）' : '';
+    return `<option value="${p.id}">${esc(p.name)}${suffix}</option>`;
   }).join('');
+  sel.value = app.activeProvider || 'deepseek';
 }
 
 function renderModelPicker(pid, currentModel) {
@@ -4164,8 +4170,8 @@ function selectApiProvider(pid, skipStash = false) {
   const cfg = getProviderConfig(pid);
 
   renderProviderGrid();
-  const hdr = document.getElementById('providerConfigHeader');
-  if (hdr) hdr.textContent = pid === 'custom' ? '自定义服务配置（完整参数）' : `${meta.name} 配置`;
+  const sub = document.getElementById('providerRowSub');
+  if (sub) sub.textContent = pid === 'custom' ? '自定义模式：可自由填写接口地址、Key 与模型' : `内置 ${meta.name} 官方接口，只需填入 Key 并选择模型`;
 
   const baseRow = document.getElementById('customBaseUrlRow');
   if (baseRow) baseRow.style.display = pid === 'custom' ? 'flex' : 'none';
