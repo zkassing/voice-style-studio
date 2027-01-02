@@ -1315,6 +1315,13 @@
       outline: none;
       user-select: text;
     }
+    textarea.sys-input {
+      resize: none;
+      overflow: hidden;
+      line-height: 1.62;
+      min-height: 58px;
+      display: block;
+    }
     .sys-input:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-tint);
@@ -2617,7 +2624,7 @@
               <span class="row-title">个人练习目标与提醒</span>
               <span class="row-sub">例如：少说「然后」「那个」、汇报先说结论、语速放慢一点</span>
             </div>
-            <textarea class="sys-input" id="setCustomNotes" rows="3"></textarea>
+            <textarea class="sys-input" id="setCustomNotes" rows="2" data-min-h="64"></textarea>
           </div>
 
           <div class="sys-row stack">
@@ -2625,7 +2632,7 @@
               <span class="row-title">常用词与专有名词</span>
               <span class="row-sub">填写专业术语、学科名词、公司项目名或英文词，提升转写准确度</span>
             </div>
-            <textarea class="sys-input" id="setInitialPrompt" rows="2"></textarea>
+            <textarea class="sys-input" id="setInitialPrompt" rows="2" data-min-h="56"></textarea>
           </div>
         </div>
 
@@ -2912,6 +2919,25 @@ function autoGrowTitle() {
   ta.style.height = `${Math.max(ta.scrollHeight + 4, 38)}px`;
 }
 
+function autoGrowTextarea(el) {
+  if (!el) return;
+  const minH = parseInt(el.dataset.minH || '58', 10);
+  el.style.height = 'auto';
+  el.style.height = `${Math.max(el.scrollHeight + 2, minH)}px`;
+}
+
+function autoGrowAllTextareas() {
+  autoGrowTitle();
+  document.querySelectorAll('textarea.sys-input').forEach(autoGrowTextarea);
+}
+
+document.addEventListener('input', (e) => {
+  if (e.target && e.target.matches?.('textarea.sys-input')) {
+    autoGrowTextarea(e.target);
+  }
+});
+window.addEventListener('resize', () => requestAnimationFrame(autoGrowAllTextareas));
+
 function syncDockVisibility() {
   const dock = document.getElementById('floatingRecDock');
   const livePill = document.getElementById('dockLivePill');
@@ -2938,6 +2964,7 @@ function switchTab(name) {
   if (name === 'sessions') loadSessions();
   if (name === 'style') loadStyle();
   if (name === 'ai' || name === 'general') populateSettingsUI();
+  requestAnimationFrame(autoGrowAllTextareas);
 }
 
 window.addEventListener('keydown', (e) => {
@@ -3637,7 +3664,7 @@ function renderDetail() {
         `).join('')}</div>`
       : `<div style="padding:28px 12px;text-align:center;font-size:12px;color:var(--label-3);">还没有标星的句子，点击每段右侧「佳句」即可收藏</div>`;
   } else {
-    body = `<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"><textarea class="sys-input" id="fullEdit" rows="16" style="line-height:1.78;">${esc(s.transcript || '')}</textarea><div style="display:flex;justify-content:flex-end;"><button class="sys-btn sys-btn-accent sys-btn-sm" onclick="saveFullText()">保存修改</button></div></div>`;
+    body = `<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"><textarea class="sys-input" id="fullEdit" rows="4" data-min-h="160" style="line-height:1.78;">${esc(s.transcript || '')}</textarea><div style="display:flex;justify-content:flex-end;"><button class="sys-btn sys-btn-accent sys-btn-sm" onclick="saveFullText()">保存修改</button></div></div>`;
   }
 
   const createdShort = (s.created_at || '').replace('T', ' ').slice(0, 16);
@@ -3691,6 +3718,7 @@ function renderDetail() {
     </div>
   `;
   bindCustomPlayer();
+  requestAnimationFrame(autoGrowAllTextareas);
 }
 
 async function saveSessionTitle() {
@@ -4357,6 +4385,7 @@ function populateSettingsUI() {
   syncSceneButtons(s.training_scene || 'general');
   renderAsrLists();
   syncSystemAppearance();
+  requestAnimationFrame(autoGrowAllTextareas);
 }
 
 async function saveSettingsNow(msg = '设置已保存') {
