@@ -320,8 +320,8 @@ fn compute_style_profile(db: &Database, export_path: Option<&str>) -> Result<Val
                 let _ = fs::create_dir_all(parent);
             }
             let tmp = p.with_extension("md.tmp");
-            fs::write(&tmp, &md).map_err(|e| format!("写入风格档案失败: {e}"))?;
-            fs::rename(&tmp, &p).map_err(|e| format!("保存风格档案失败: {e}"))?;
+            fs::write(&tmp, &md).map_err(|e| format!("写入表达档案失败: {e}"))?;
+            fs::rename(&tmp, &p).map_err(|e| format!("保存表达档案失败: {e}"))?;
         }
     }
 
@@ -665,7 +665,7 @@ fn check_system_permissions_inner(data_dir: &Path, settings: &Settings) -> Value
 
     let (mic_guide, files_guide) = if cfg!(target_os = "macos") {
         (
-            "系统设置 → 隐私与安全性 → 麦克风 → 开启「口播练声室」",
+            "系统设置 → 隐私与安全性 → 麦克风 → 开启「开口练」",
             "系统设置 → 隐私与安全性 → 文件与文件夹 → 允许访问对应目录",
         )
     } else if cfg!(target_os = "windows") {
@@ -1209,8 +1209,8 @@ async fn generate_topic(
             "[\"思路提示1（结论先行：用一句话说清核心判断或目标）\",\"思路提示2（补事实、数据或具体经历作为支撑）\",\"思路提示3（落回下一步可执行动作或希望对方配合什么）\"]",
         ),
         "creator" => (
-            "你是一位专门帮自媒体与播客创作者做自由口播表达训练的出题官。题目要极有聊头、接地气、不端着、不鸡汤，让对方对着麦克风能一口气讲出真实观点与故事。题材广泛覆盖生活观察、人际关系、工作赚钱、消费习惯、微妙情绪与时代现象。必须只输出合法 JSON，不要输出任何额外解释或 markdown 代码块。",
-            "[\"防卡壳追问1（简短口语化，引导讲具体经历）\",\"防卡壳追问2（引导讲反例或吐槽）\",\"防卡壳追问3（引导落回自己的真实态度）\"]",
+            "你是一位专门帮主播与内容创作者做表达训练的出题官。题目要极有聊头、接地气、不端着、不鸡汤，让对方对着麦克风能一口气讲出真实观点与故事。题材广泛覆盖生活观察、人际关系、工作赚钱、消费习惯、微妙情绪与时代现象。必须只输出合法 JSON，不要输出任何额外解释或 markdown 代码块。",
+            "[\"思路提示1（简短口语化，引导讲具体经历）\",\"思路提示2（引导讲反例或吐槽）\",\"思路提示3（引导落回自己的真实态度）\"]",
         ),
         _ => (
             "你是一位面向所有人的日常口才与即兴表达训练教练。无论对方是想提升日常聊天自然度、公众演讲胆量，还是锻炼即兴把话说清楚的能力，请抛出一个贴近生活、有聊头、不鸡汤的题目（生活观察、人际交往、兴趣见解、成长选择、社会现象、即兴演讲主题）。必须只输出合法 JSON，不要输出任何额外解释或 markdown 代码块。",
@@ -1578,7 +1578,7 @@ async fn deep_refine_style(state: State<'_, AppState>) -> Result<Value, String> 
         .collect();
 
     if samples.is_empty() {
-        return Err("还没有已转写完成的录音语料，先录一段再提炼吧".to_string());
+        return Err("还没有已转写完成的练习录音，先录一段再点评吧".to_string());
     }
 
     let corpus = samples
@@ -1586,7 +1586,7 @@ async fn deep_refine_style(state: State<'_, AppState>) -> Result<Value, String> 
         .enumerate()
         .map(|(i, (title, text))| {
             let clipped: String = text.chars().take(2400).collect();
-            format!("### 语料 {}：{title}\n{clipped}", i + 1)
+            format!("### 练习 {}：{title}\n{clipped}", i + 1)
         })
         .collect::<Vec<_>>()
         .join("\n\n---\n\n");
@@ -1617,13 +1617,13 @@ async fn deep_refine_style(state: State<'_, AppState>) -> Result<Value, String> 
             ),
         ),
         "creator" => (
-            "你是顶级的中文口播语言风格分析师。请根据用户真实录音的原始逐字稿，精准提炼其真实口播人格和写作铁律，输出简洁、可执行、无空话的 Markdown（不要写一级/二级标题，从三级标题 ### 开始），所有结论必须引用用户原话作证。",
+            "你是顶级的中文表达与直播口播教练。请根据主播或创作者真实录音的原始逐字稿，精准提炼其真实表达魅力与可复用建议，输出简洁、可执行、无空话的 Markdown（不要写一级/二级标题，从三级标题 ### 开始），所有结论必须引用原话作证。",
             format!(
-                "请基于以下 {} 期真实录音逐字稿，提炼本人的个人口播风格，包含：\n\
+                "请基于以下 {} 次真实录音逐字稿，生成个人表达风格与提升建议，包含：\n\
                 ### 1. 思维切入与展开路径\n\
-                ### 2. 情绪底色与说话身段（及绝对不会说的油腻/套话）\n\
+                ### 2. 情绪底色与说话感染力（及应避免的套话）\n\
                 ### 3. 独特表达习惯与比喻手感\n\
-                ### 4. 给 AI 替我写稿时的 5 条最高优先级铁律\n\n\
+                ### 4. 下次上镜或录稿可直接复用的 5 条表达原则\n\n\
                 真实录音逐字稿如下：\n\n{corpus}",
                 samples.len()
             ),
@@ -1819,16 +1819,16 @@ pub fn run() {
                 let handle = app.handle();
                 let app_menu = Submenu::with_items(
                     handle,
-                    "口播练声室",
+                    "开口练",
                     true,
                     &[
-                        &PredefinedMenuItem::about(handle, Some("关于口播练声室"), None)?,
+                        &PredefinedMenuItem::about(handle, Some("关于开口练"), None)?,
                         &PredefinedMenuItem::separator(handle)?,
-                        &PredefinedMenuItem::hide(handle, Some("隐藏口播练声室"))?,
+                        &PredefinedMenuItem::hide(handle, Some("隐藏开口练"))?,
                         &PredefinedMenuItem::hide_others(handle, Some("隐藏其他"))?,
                         &PredefinedMenuItem::show_all(handle, Some("全部显示"))?,
                         &PredefinedMenuItem::separator(handle)?,
-                        &PredefinedMenuItem::quit(handle, Some("退出口播练声室"))?,
+                        &PredefinedMenuItem::quit(handle, Some("退出开口练"))?,
                     ],
                 )?;
                 let edit_menu = Submenu::with_items(

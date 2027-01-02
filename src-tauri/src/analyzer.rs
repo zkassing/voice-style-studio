@@ -145,7 +145,7 @@ fn compute_maturity(qualified_sessions: usize, total_minutes: f64, total_chars: 
     } else if total_chars < 15000 {
         ("L3", "表达成型", "个人表达节奏和逻辑结构已比较清晰，继续补充案例与观点交锋会更稳。")
     } else {
-        ("L4", "从容自如", "累计练习语料充足，已沉淀出稳定清晰的个人表达风格与口才基线。")
+        ("L4", "从容自如", "累计练习记录充足，已沉淀出稳定清晰的个人表达风格与口才基线。")
     };
     json!({
         "score": score,
@@ -558,38 +558,38 @@ pub fn analyze_and_render(
 
         let mut rules: Vec<String> = Vec::new();
         if avg_clause_len <= 10.0 {
-            rules.push(format!("极短句高节奏：平均每气口仅 {avg_clause_len} 字（8字以内短句占 {short_ratio}%），写稿时每句尽量控制在 6-12 字断句，避免长定语。"));
+            rules.push(format!("短句利落型节奏：平均每气口仅 {avg_clause_len} 字（8字以内短句占 {short_ratio}%），说话干脆利落，重点清晰，适合继续保持自然停顿。"));
         } else if avg_clause_len <= 15.0 {
-            rules.push(format!("自然 conversational 节奏：平均每气口 {avg_clause_len} 字（短句占 {short_ratio}%），适合短句抛判断 + 中句补案例的交替节奏。"));
+            rules.push(format!("自然对话型节奏：平均每气口 {avg_clause_len} 字（短句占 {short_ratio}%），短句抛观点、中句举例子，整体节奏很舒服。"));
         } else {
-            rules.push(format!("娓娓道来型长气口：平均每气口 {avg_clause_len} 字，写稿时允许连贯因果解释，但每 2-3 句插一个短句收束。"));
+            rules.push(format!("舒缓长句型节奏：平均每气口 {avg_clause_len} 字，解释完整连贯，建议每说 2-3 句插入一个短句收束重点，听感会更有层次。"));
         }
 
         if avg_cpm >= 240 {
-            rules.push(format!("快语速高密度（约 {avg_cpm} 字/分钟）：信息推进快，文案不要写过多铺垫和空话。"));
+            rules.push(format!("快语速高密度（约 {avg_cpm} 字/分钟）：信息推进紧凑，关键结论前刻意停顿半秒会更有强调感。"));
         } else if avg_cpm >= 170 {
-            rules.push(format!("标准聊天语速（约 {avg_cpm} 字/分钟）：边想边聊的舒适节奏，适合穿插日常停顿和追问。"));
+            rules.push(format!("自然流畅语速（约 {avg_cpm} 字/分钟）：听众接收最舒服的语速区间，适合继续保持。"));
         } else if avg_cpm > 0 {
-            rules.push(format!("沉稳慢语速（约 {avg_cpm} 字/分钟）：重在笃定感和留白，句子要有停顿感，不要塞太满。"));
+            rules.push(format!("沉稳慢语速（约 {avg_cpm} 字/分钟）：表达笃定从容，注意在重点观点处加强语气起伏。"));
         }
 
         let top6_conn: Vec<&str> = conn_stats.iter().take(6).map(|(w, _, _)| w.as_str()).collect();
         if !top6_conn.is_empty() {
-            rules.push(format!("标志性衔接词/口癖：高频使用「{}」，写稿时在转折和递进处优先用这些词替代书面连词（如“然而/此外/因此”）。", top6_conn.join(" / ")));
+            rules.push(format!("常用衔接词与口头禅：高频使用「{}」，说话自然亲切；正式演讲或汇报时可留意控制重复频率。", top6_conn.join(" / ")));
         }
 
         if question_ratio >= 18.0 {
-            rules.push(format!("强对话反问感（问句占比 {question_ratio}%）：习惯用反问和自问自答推进观点，写稿时保留把观众拉进对话的感觉。"));
+            rules.push(format!("互动感较强（问句占比 {question_ratio}%）：善于用设问和反问带动听众思考，现场交流感很好。"));
         } else if question_ratio >= 8.0 {
-            rules.push(format!("适度互动提问（问句占比 {question_ratio}%）：在切换观点时偶尔抛一个小问题拉回注意力。"));
+            rules.push(format!("适度互动提问（问句占比 {question_ratio}%）：在切换观点时适时抛出小问题，有助于抓住听众注意力。"));
         }
 
         let top_p = p_counts.first().map(|(w, _)| *w).unwrap_or("我");
-        rules.push(format!("主视角偏向「{top_p}」：以第一人称真实经历和直接对话为主，少用“很多人/创作者们”这种疏离的第三人称。"));
+        rules.push(format!("主视角偏向「{top_p}」：以直接亲近的视角切入话题，更容易拉近与听众的距离。"));
 
         if !calibrations.is_empty() {
             let cw: Vec<&str> = calibrations.iter().take(5).map(|(w, _)| *w).collect();
-            rules.push(format!("自带现场校准感：说话常带「{}」这类边想边修正的表达，写稿时保留这种克制和真实感，不要写得像标准答案。", cw.join("、")));
+            rules.push(format!("自带思考校准感：说话常带「{}」这类边想边修正的自然表达，显得真诚克制；正式答辩或汇报时可适当精简犹豫词。", cw.join("、")));
         }
 
         json!({
@@ -638,7 +638,7 @@ fn render_markdown(analysis: &Value, custom_notes: &str, ai_profile: &str) -> St
     let now = Local::now().format("%Y-%m-%d %H:%M").to_string();
 
     let mut lines: Vec<String> = vec![
-        "# 我的个人表达与口才风格档案（由真实录音持续演化）".into(),
+        "# 我的个人表达档案（由真实练习持续沉淀）".into(),
         "".into(),
         format!(
             "> 最后更新：{now} ｜ 累计练习：{} 次 ｜ 总时长：{} 分钟 ｜ 总字数：{} 字 ｜ 表达成熟度：**{} {}（{}/100）**",
@@ -646,19 +646,19 @@ fn render_markdown(analysis: &Value, custom_notes: &str, ai_profile: &str) -> St
             m["level"].as_str().unwrap_or("L1"), m["label"].as_str().unwrap_or("刚起步"), m["score"]
         ),
         ">".into(),
-        "> **档案说明**：本档案全部提炼自本人真实口才训练录音逐字稿，记录个人语速、断句节奏、常用衔接词、表达亮点与改进方向；既可用于日常口才复盘，也可作为个人演讲稿与口播文稿的风格参考。".into(),
+        "> **档案说明**：本档案提炼自本人真实语音练习记录，持续追踪个人语速、断句节奏、常用衔接词、表达亮点与成长趋势，适合日常口才复盘、演讲汇报准备及个人表达风格参考。".into(),
         "".into(),
         "---".into(),
         "".into(),
-        "## 一、核心说话指纹（量化基线）".into(),
+        "## 一、核心表达基线（量化指标）".into(),
         "".into(),
         format!("- **平均语速**：约 {} 字/分钟", s["avg_cpm"]),
         format!(
-            "- **气口句长**：平均每短句 {} 字（≤8字短句占 {}% ｜ 9-16字占 {}% ｜ >16字长句占 {}%）",
+            "- **断句与气口**：平均每短句 {} 字（≤8字短句占 {}% ｜ 9-16字占 {}% ｜ >16字长句占 {}%）",
             s["avg_clause_len"], cd["short_le8"], cd["mid_9_16"], cd["long_gt16"]
         ),
-        format!("- **提问/反问密度**：{}%", s["question_ratio"]),
-        format!("- **平均口播评分**：{} 分（最高 {} 分）", s["avg_score"], s["best_score"]),
+        format!("- **互动提问密度**：{}%", s["question_ratio"]),
+        format!("- **平均表达评分**：{} 分（最高 {} 分）", s["avg_score"], s["best_score"]),
     ];
 
     if let Some(arr) = analysis["pronouns"].as_array() {
@@ -676,12 +676,12 @@ fn render_markdown(analysis: &Value, custom_notes: &str, ai_profile: &str) -> St
     if let Some(arr) = analysis["english_terms"].as_array() {
         let words: Vec<&str> = arr.iter().take(10).filter_map(|e| e["word"].as_str()).collect();
         if !words.is_empty() {
-            lines.push(format!("- **自然混用的英文/专业词**：{}", words.join("、")));
+            lines.push(format!("- **高频专业词 / 英文词**：{}", words.join("、")));
         }
     }
 
     lines.push("".into());
-    lines.push("## 二、写稿必须对齐的个人语感规则".into());
+    lines.push("## 二、个人表达特点与提升建议".into());
     lines.push("".into());
     if let Some(rules) = analysis["style_rules_preview"].as_array() {
         for (i, r) in rules.iter().enumerate() {
@@ -694,13 +694,13 @@ fn render_markdown(analysis: &Value, custom_notes: &str, ai_profile: &str) -> St
     if let Some(conns) = analysis["top_connectors"].as_array() {
         if !conns.is_empty() {
             lines.push("".into());
-            lines.push("## 三、本人高频口癖与自然衔接词（替代书面连词）".into());
+            lines.push("## 三、常用衔接词与口头禅".into());
             lines.push("".into());
-            lines.push("| 表达 | 出现次数 | 每千字频次 | 写稿用法建议 |".into());
+            lines.push("| 表达 | 出现次数 | 每千字频次 | 表达观察 |".into());
             lines.push("| :--- | :---: | :---: | :--- |".into());
             for item in conns.iter().take(12) {
                 let per1k = item["per_1k"].as_f64().unwrap_or(0.0);
-                let tip = if per1k >= 4.0 { "高频签名词，可自然穿插" } else { "适度点缀，保持口语感" };
+                let tip = if per1k >= 6.0 { "使用频次较高，正式场合可适当精简" } else if per1k >= 3.0 { "高频个人衔接词，口语自然" } else { "适度衔接，过渡自然" };
                 lines.push(format!(
                     "| {} | {} | {} | {} |",
                     item["word"].as_str().unwrap_or(""),
@@ -727,24 +727,24 @@ fn render_markdown(analysis: &Value, custom_notes: &str, ai_profile: &str) -> St
     if let Some(phs) = analysis["top_phrases"].as_array() {
         let words: Vec<&str> = phs.iter().take(14).filter_map(|p| p["word"].as_str()).collect();
         if !words.is_empty() {
-            lines.push(format!("- **个人高频概念词**：{}", words.join("、")));
+            lines.push(format!("- **个人高频关键词**：{}", words.join("、")));
         }
     }
 
     if !custom_notes.trim().is_empty() {
         lines.push("".into());
-        lines.push("## 四、本人手动补充的风格偏好与红线".into());
+        lines.push("## 四、个人练习目标与提醒".into());
         lines.push("".into());
         lines.push(custom_notes.trim().to_string());
     }
 
     lines.push("".into());
-    lines.push("## 五、本人原声金句与语感范本（写稿前先读一遍找感觉）".into());
+    lines.push("## 五、精彩原话与表达范例".into());
     lines.push("".into());
 
     if let Some(favs) = analysis["favorite_quotes"].as_array() {
         if !favs.is_empty() {
-            lines.push("### 1. 手动标星的「最像我说的话」".into());
+            lines.push("### 1. 收藏的精彩原话".into());
             lines.push("".into());
             for q in favs.iter().take(15) {
                 let note = q["note"].as_str().unwrap_or("");
@@ -762,7 +762,7 @@ fn render_markdown(analysis: &Value, custom_notes: &str, ai_profile: &str) -> St
 
     if let Some(sms) = analysis["auto_samples"].as_array() {
         if !sms.is_empty() {
-            lines.push("### 2. 自动抽取的真实说话片段".into());
+            lines.push("### 2. 自动抽取的自然表达片段".into());
             lines.push("".into());
             for sm in sms.iter().take(8) {
                 lines.push(format!(
@@ -776,14 +776,14 @@ fn render_markdown(analysis: &Value, custom_notes: &str, ai_profile: &str) -> St
     }
 
     if !ai_profile.trim().is_empty() {
-        lines.push("## 六、AI 深度提炼的个人口播人格与思维模型".into());
+        lines.push("## 六、AI 深度表达点评与训练建议".into());
         lines.push("".into());
         lines.push(ai_profile.trim().to_string());
         lines.push("".into());
     }
 
     lines.push("---".into());
-    lines.push("*本文件由「口播练声室」自动生成与维护，可随时继续录音训练并同步更新。*".into());
+    lines.push("*本文件由「开口练」自动生成与维护，可随时继续练习并同步更新。*".into());
     lines.push("".into());
 
     lines.join("\n")
